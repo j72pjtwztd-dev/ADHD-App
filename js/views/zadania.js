@@ -90,6 +90,7 @@ export async function pokaz(kontener, parametr) {
       w.godzina && `⏰ ${w.godzina}`,
       w.powtarzanie && `🔁 ${POWTARZANIE[w.powtarzanie]}`,
       w.priorytet && `❗ ${PRIORYTETY[w.priorytet]}`,
+      w.zlecenie && '🧾 zlecenie',
       lista && `<span class="kropka" style="background:${bezpiecznyTekst(lista.kolor)}"></span>${bezpiecznyTekst(lista.nazwa)}`
     ].filter(Boolean).map((t) => `<span class="znacznik">${t}</span>`).join('');
   }
@@ -119,6 +120,7 @@ export async function pokaz(kontener, parametr) {
     const pola = { ...lista.nowe(), tytul: w.tytul };
     for (const klucz of ['data', 'godzina', 'listaId', 'powtarzanie']) if (w[klucz]) pola[klucz] = w[klucz];
     if (w.priorytet) pola.priorytet = w.priorytet;
+    if (w.zlecenie) pola.zlecenie = true;
 
     const nowe = await dodajZadanie(pola);
     await odswiez();

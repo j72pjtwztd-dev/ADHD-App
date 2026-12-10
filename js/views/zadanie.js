@@ -8,6 +8,8 @@ import { odhaczZPotwierdzeniem } from '../zadania/okno-odhaczenia.js';
 import { porownanieCzasu } from '../skupienie/czas.js';
 import { wczytajListy } from '../zadania/listy.js';
 import { eksportujDoKalendarza } from '../kalendarz/eksport-ics.js';
+import { wczytajKwote } from '../sprawy/model-spraw.js';
+import { opisDaty } from '../zadania/daty.js';
 
 export const tytul = 'Zadanie';
 export const zakladka = 'zadania'; // podświetlona pozycja w dolnym pasku
@@ -98,6 +100,16 @@ export async function pokaz(kontener, parametr) {
         <input name="wersjaMinimum" value="${bezpiecznyTekst(z.wersjaMinimum || '')}" placeholder="np. tylko krótki SMS: „Odezwę się jutro”" enterkeyhint="done">
       </label>
 
+      <!-- ETAP 4: zlecenie dla klienta → po „Zrobione” trafia na listę „Do faktury” -->
+      <label class="pole-wyboru">
+        <input type="checkbox" name="zlecenie" ${z.zlecenie ? 'checked' : ''}>
+        <span>🧾 To zlecenie – po zrobieniu trafi na listę „Do faktury”</span>
+      </label>
+      <label class="pole" id="pole-kwoty" ${z.zlecenie ? '' : 'hidden'}>Kwota do faktury (zł, opcjonalnie)
+        <input name="kwotaZlecenia" inputmode="decimal" value="${z.kwotaZlecenia ?? ''}" placeholder="np. 800">
+      </label>
+      ${z.fakturaWystawiona ? `<p class="podtytul">🧾 Faktura wystawiona: ${bezpiecznyTekst(opisDaty(z.fakturaWystawiona))}</p>` : ''}
+
       <label class="pole">Lista
         <select name="listaId">
           ${opcja(SKRZYNKA, '📥 Skrzynka', z.listaId === SKRZYNKA)}
@@ -150,8 +162,11 @@ export async function pokaz(kontener, parametr) {
       dojazdMin: Number.isFinite(dojazd) && dojazd > 0 ? dojazd : null,
       priorytet: Number(f.priorytet.value),
       listaId: f.listaId.value,
-      powtarzanie: f.powtarzanie.value || null
+      powtarzanie: f.powtarzanie.value || null,
+      zlecenie: f.zlecenie.checked,
+      kwotaZlecenia: wczytajKwote(f.kwotaZlecenia.value)
     });
+    kontener.querySelector('#pole-kwoty').hidden = !z.zlecenie;
     await zapiszPola(z.id, z);
     pokazWyjscie();
   });

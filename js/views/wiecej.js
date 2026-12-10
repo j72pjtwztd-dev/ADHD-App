@@ -1,4 +1,4 @@
-// Widok „Więcej” – kopia zapasowa danych i informacja o instalacji.
+// Widok „Więcej” – wejście do „Spraw”, kopia zapasowa danych, eksport do Kalendarza i instalacja.
 
 import { eksportujKopie, importujKopie } from '../storage/backup.js';
 import { dane } from '../storage/adapter.js';
@@ -13,6 +13,14 @@ export const tytul = 'Więcej';
 export function pokaz(kontener) {
   kontener.innerHTML = `
     <h1>Więcej</h1>
+
+    <!-- ETAP 4: obietnice, płatności, faktury -->
+    <div class="karta">
+      <h2>📌 Sprawy</h2>
+      <a class="przycisk szeroki" href="#sprawy/obiecalem">📞 Obiecałem</a>
+      <a class="przycisk szeroki" href="#sprawy/platnosci">💳 Płatności</a>
+      <a class="przycisk szeroki" href="#sprawy/faktury">🧾 Do faktury</a>
+    </div>
 
     <div class="karta">
       <h2>Kopia zapasowa</h2>

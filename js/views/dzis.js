@@ -2,7 +2,8 @@
 // - „🎯 Jedna rzecz” otwiera tryb skupienia z pierwszym zadaniem z listy,
 // - najbliższy sztuczny termin z odliczaniem (etap 2c),
 // - „Moja energia teraz” 1–5: zadania wymagające więcej energii chowają się
-//   pod „Na lepszy moment”, a przy 1–2 widać wersje minimum (etap 2c).
+//   pod „Na lepszy moment”, a przy 1–2 widać wersje minimum (etap 2c),
+// - karta „📌 Sprawy”: obietnice, najbliższa płatność, zlecenia do faktury (etap 4).
 
 import { dzisiajSlownie, bezpiecznyTekst } from '../ui.js';
 import { zadaniaListy, NISKA_ENERGIA } from '../zadania/model.js';
@@ -13,6 +14,7 @@ import { wczytajListy } from '../zadania/listy.js';
 import { podzielWgEnergii, najblizszyTermin, opisOdliczania, minutyDoTerminu } from '../zadania/energia-terminy.js';
 import { wczytajEnergie, zapiszEnergie } from '../zadania/energia-teraz.js';
 import { planDnia, opisPlanu } from '../kalendarz/plan-dnia.js';
+import { kartaSpraw } from '../sprawy/karta-spraw.js';
 
 export const tytul = 'Dziś';
 
@@ -28,6 +30,8 @@ export async function pokaz(kontener) {
     <p class="plan-krotko" id="plan-dnia" hidden></p>
 
     <a class="karta odliczanie" id="odliczanie" hidden></a>
+    <!-- ETAP 4: obietnice, płatności, faktury (tylko gdy coś czeka) -->
+    <div id="sprawy"></div>
 
     <fieldset class="segmenty szesc energia-teraz">
       <legend>⚡ Moja energia teraz</legend>
@@ -107,6 +111,7 @@ export async function pokaz(kontener) {
     pokazListeZadan(el('#lista-pozniej'), pozniej, { poZmianie: odswiez, listy });
 
     pokazOdliczanie();
+    el('#sprawy').innerHTML = await kartaSpraw(wszystkie);
   }
 
   await odswiez();

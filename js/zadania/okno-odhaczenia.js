@@ -35,7 +35,9 @@ function zapytajOWynik(zadanie) {
 }
 
 // Komunikaty po odpowiedzi – spokojne, bez oceniania.
-function komunikat(wynik, nastepne) {
+function komunikat(wynik, nastepne, zadanie) {
+  // ETAP 4: zakończone zlecenie trafia na listę „Do faktury” – mówimy o tym
+  if (wynik === 'zrobione' && zadanie.zlecenie) return 'Zrobione 👍 Zlecenie czeka na fakturę (📌 Sprawy).';
   if (wynik === 'zrobione') return nastepne ? `Zrobione 👍 Następne: ${opisDaty(nastepne.data)}` : 'Zrobione 👍';
   if (wynik === 'czesciowo') return 'Dobry krok. Zadanie zostaje na liście.';
   return 'Plan to też krok. Zadanie zostaje na liście.';
@@ -45,5 +47,5 @@ export async function odhaczZPotwierdzeniem(zadanie) {
   const wynik = await zapytajOWynik(zadanie);
   if (!wynik) return null;
   const { cofnij, nastepne } = await odhaczZadanie(zadanie.id, wynik);
-  return { tekst: komunikat(wynik, nastepne), cofnij, wynik };
+  return { tekst: komunikat(wynik, nastepne, zadanie), cofnij, wynik };
 }

@@ -40,6 +40,7 @@ function wierszZadania(z, listy, energia) {
     termin && `<span class="${zalegle}">${bezpiecznyTekst(termin)}</span>`,
     !z.ukonczone && godzinaWyjscia(z) && `<span class="wyjscie">🚗 wyjdź ${godzinaWyjscia(z)}</span>`,
     z.powtarzanie && '<span aria-label="powtarza się">🔁</span>',
+    z.zlecenie && '<span aria-label="zlecenie do faktury">🧾</span>',
     postep && `<span aria-label="podzadania">☑︎ ${postep.zrobione}/${postep.wszystkie}</span>`,
     doTerminu !== null && `<span class="termin-wewn">⏳ ${opisOdliczania(doTerminu)}</span>`,
     z.stanWykonania && !z.ukonczone && `<span>${NAZWY_STANU[z.stanWykonania] || ''}</span>`,
