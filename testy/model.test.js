@@ -2,7 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dodajDni, opisDaty } from '../js/zadania/daty.js';
-import { utworzZadanie, zadaniaListy } from '../js/zadania/model.js';
+import {
+  utworzZadanie, zadaniaListy, nastepnaData, nastepneWystapienie, postepPodzadan
+} from '../js/zadania/model.js';
 
 const DZIS = '2026-12-10';
 
@@ -43,4 +45,43 @@ test('sortowanie: godzina, potem priorytet', () => {
     utworzZadanie({ tytul: 'o 9', data: DZIS, godzina: '09:00' })
   ];
   assert.deepEqual(zadaniaListy('dzis', z, DZIS).map((x) => x.tytul), ['o 9', 'a', 'b']);
+});
+
+// --- Powtarzanie (etap 1b) ---
+test('nastepnaData: codziennie, co tydzień', () => {
+  assert.equal(nastepnaData('2026-12-31', 'codziennie'), '2027-01-01');
+  assert.equal(nastepnaData('2026-12-10', 'co-tydzien'), '2026-12-17');
+});
+
+test('nastepnaData: dni robocze pomijają weekend', () => {
+  assert.equal(nastepnaData('2026-12-10', 'dni-robocze'), '2026-12-11'); // czw → pt
+  assert.equal(nastepnaData('2026-12-11', 'dni-robocze'), '2026-12-14'); // pt → pn
+  assert.equal(nastepnaData('2026-12-12', 'dni-robocze'), '2026-12-14'); // sob → pn
+});
+
+test('nastepnaData: co miesiąc, koniec miesiąca', () => {
+  assert.equal(nastepnaData('2026-12-10', 'co-miesiac'), '2027-01-10');
+  assert.equal(nastepnaData('2027-01-31', 'co-miesiac'), '2027-02-28');
+  assert.equal(nastepnaData('2028-01-31', 'co-miesiac'), '2028-02-29'); // rok przestępny
+});
+
+test('nastepneWystapienie: nowe id, odznaczone podzadania, bez zaległości', () => {
+  const z = utworzZadanie({
+    tytul: 'Faktura', data: '2026-12-01', powtarzanie: 'co-tydzien', ukonczone: true,
+    podzadania: [{ id: 'p1', tytul: 'krok', zrobione: true }]
+  });
+  const n = nastepneWystapienie(z, DZIS);
+  assert.notEqual(n.id, z.id);
+  assert.equal(n.data, '2026-12-15'); // 01 → 08 (przeszłość) → 15
+  assert.equal(n.ukonczone, false);
+  assert.equal(n.podzadania[0].zrobione, false);
+  assert.equal(z.podzadania[0].zrobione, true); // oryginał bez zmian
+  assert.equal(nastepneWystapienie(utworzZadanie({ tytul: 'raz' }), DZIS), null);
+  // bez daty – liczymy od dziś
+  assert.equal(nastepneWystapienie(utworzZadanie({ powtarzanie: 'codziennie' }), DZIS).data, '2026-12-11');
+});
+
+test('postepPodzadan', () => {
+  assert.equal(postepPodzadan(utworzZadanie()), null);
+  assert.deepEqual(postepPodzadan(utworzZadanie({ podzadania: [{ zrobione: true }, { zrobione: false }] })), { zrobione: 1, wszystkie: 2 });
 });
