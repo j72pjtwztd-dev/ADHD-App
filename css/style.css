@@ -568,3 +568,4 @@ body.tryb-skupienia main { padding-bottom: calc(24px + env(safe-area-inset-botto
 .kontakt .wybierz .podtytul { font-size: 0.85rem; overflow-wrap: anywhere; }
 .nowy-kontakt summary { list-style: none; }
 .nowy-kontakt summary::-webkit-details-marker { display: none; }
+.pole-szukania[hidden], #wyjasnienie-kontaktow[hidden] { display: none; }

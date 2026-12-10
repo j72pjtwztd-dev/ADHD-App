@@ -124,7 +124,7 @@ async function pokazObietnice(miejsce) {
   // 👤 Telefon z „Moich kontaktów” (etap 5); gdy pole „co” puste – podpowiadamy treść z imieniem
   form.querySelector('#kontakt-obietnicy').addEventListener('click', async () => {
     const kontakt = await wybierzKontakt();
-    if (!kontakt) return;
+    if (!kontakt || kontakt.bezOdbiorcy) return;
     if (!kontakt.telefon) { pokazKomunikat(`${kontakt.imie} nie ma numeru telefonu.`); return; }
     form.elements.telefon.value = kontakt.telefon;
     if (!form.elements.tekst.value.trim()) form.elements.tekst.value = `oddzwonić: ${kontakt.imie}`;
