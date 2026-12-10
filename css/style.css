@@ -1,34 +1,7 @@
-/* Styl aplikacji – spokojny, czytelny, duże przyciski (min. 44 px).
-   Kolory w jednym miejscu (zmienne poniżej), żeby łatwo je zmieniać. */
+/* Styl aplikacji – układ: odstępy, rozmiary, duże przyciski (min. 44 px).
+   Wygląd (kolory, szkło, poświaty) jest w css/motyw.css. */
 
-:root {
-  --tlo: #f6f5f1;
-  --karta: #ffffff;
-  --tekst: #1f2328;
-  --tekst-slaby: #5b6470;
-  --akcent: #2f6f6a;        /* spokojna zieleń morska */
-  --akcent-tekst: #ffffff;
-  --ramka: #e2e0d8;
-  --ostrzezenie: #a4461b;
-  --promien: 14px;
-  --min-dotyk: 44px;        /* minimalny rozmiar elementu do kliknięcia palcem */
-  --pasek-wys: 64px;
-  color-scheme: light dark;
-}
-
-/* Tryb ciemny – automatycznie, według ustawień systemu */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tlo: #15181b;
-    --karta: #1f2327;
-    --tekst: #eceae4;
-    --tekst-slaby: #a3abb5;
-    --akcent: #5fb3ab;
-    --akcent-tekst: #0d1f1d;
-    --ramka: #2f353b;
-    --ostrzezenie: #f0a07a;
-  }
-}
+/* Kolory, efekty i wymiary (zmienne --tlo, --akcent, --promien...) są w css/motyw.css */
 
 * { box-sizing: border-box; }
 
@@ -246,12 +219,6 @@ p { margin: 8px 0; }
   background: transparent; color: var(--akcent);
   font: inherit; font-weight: 700; cursor: pointer;
 }
-@media (prefers-color-scheme: light) {
-  .akcja-komunikatu { color: #9fe0d9; } /* jasny kolor na ciemnym tle komunikatu */
-}
-@media (prefers-color-scheme: dark) {
-  .akcja-komunikatu { color: #2f6f6a; }
-}
 
 /* ===== ETAP 1b: własne listy, szczegóły zadania ===== */
 
@@ -431,7 +398,7 @@ main:has(.kal) { max-width: 1200px; }
 .blok { position: absolute; white-space: normal; padding: 2px 4px; margin: 1px; z-index: 1; }
 .kal-siatka.tydzien .blok { font-size: 0.7rem; }
 .kal-siatka.tydzien .blok .godz { display: block; font-weight: 600; }
-.sc-teraz { position: absolute; left: 0; right: 0; height: 2px; background: #d33; z-index: 2; pointer-events: none; }
+.sc-teraz { position: absolute; left: 0; right: 0; height: 2px; background: var(--teraz); z-index: 2; pointer-events: none; }
 
 /* Realny plan dnia */
 .plan-dnia { border-left: 4px solid var(--akcent); margin-top: 0; }

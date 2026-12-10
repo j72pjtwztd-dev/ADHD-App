@@ -1,0 +1,198 @@
+/* =====================================================================
+   MOTYW „Dark Elegant” – wszystkie kolory i efekty wyglądu w jednym miejscu.
+   css/style.css = układ (odstępy, rozmiary), ten plik = wygląd.
+   Żeby zmienić kolory, zmień zmienne w :root – reszta pliku z nich korzysta.
+
+   Zasady ADHD:
+   - tekst ma duży kontrast (WCAG AA: min. 4.5:1 na tle),
+   - efekty są subtelne (lekkie poświaty, bez migania),
+   - rozmycie (backdrop-filter) tylko na kilku elementach (pasek, okna,
+     przycisk 💭, komunikat) – na długich listach spowalniałoby iPhone'a,
+   - „Ogranicz ruch” i „Ogranicz przezroczystość” w iOS są respektowane.
+   ===================================================================== */
+
+:root {
+  /* --- Tło i powierzchnie --- */
+  --tlo: #0e0f14;                           /* głęboki grafit */
+  --tlo-pelne: #171922;                     /* nieprzezroczysta powierzchnia (okna, menu) */
+  --karta: rgba(255, 255, 255, 0.055);      /* szklana karta */
+  --karta-mocniej: rgba(255, 255, 255, 0.09);
+  --pole: rgba(255, 255, 255, 0.06);        /* pola tekstowe */
+  --ramka: rgba(255, 255, 255, 0.11);       /* cienka jasna ramka */
+  --ramka-jasna: rgba(255, 255, 255, 0.18); /* górna krawędź „szkła” */
+
+  /* --- Tekst (kontrast na --tlo: ok. 17:1 i 8:1) --- */
+  --tekst: #f3f3f8;
+  --tekst-slaby: #a6a8bb;
+
+  /* --- Akcenty: fiolet + turkus --- */
+  --akcent: #b49cff;                        /* fiolet – linki, zaznaczenia (ok. 8:1) */
+  --akcent-2: #5ee6d0;                      /* turkus */
+  --akcent-tekst: #12101c;                  /* ciemny tekst na jasnym akcencie */
+  --gradient: linear-gradient(135deg, #b49cff 0%, #7fb4ff 50%, #5ee6d0 100%);
+  --poswiata: 0 6px 22px rgba(150, 120, 255, 0.32);  /* delikatna poświata przycisków */
+  --ostrzezenie: #ffa37a;                   /* spokojny pomarańcz (ok. 9:1) */
+  --teraz: #ff6b8a;                         /* linia „teraz” w kalendarzu */
+
+  /* --- Kształty i rozmiary --- */
+  --promien: 18px;
+  --promien-maly: 12px;
+  --min-dotyk: 44px;        /* minimalny rozmiar elementu do kliknięcia palcem */
+  --pasek-wys: 64px;
+  --rozmycie: blur(20px) saturate(150%);
+
+  color-scheme: dark;       /* systemowe kontrolki (daty, listy) też ciemne */
+}
+
+/* Tło: grafit + dwie bardzo delikatne poświaty (fiolet u góry, turkus na dole).
+   Osobna warstwa „fixed” zamiast background-attachment – płynniej na iOS. */
+body { background: var(--tlo); }
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 15% 0%, rgba(140, 100, 255, 0.16), transparent 70%),
+    radial-gradient(50% 35% at 100% 100%, rgba(60, 220, 200, 0.10), transparent 70%);
+}
+
+/* Typografia – systemowa SF, nagłówki ciaśniej i mocniej */
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+h1, h2, .skupienie-tytul {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.02em;
+}
+h1 { font-weight: 750; }
+
+/* ----- Szklane karty (bez rozmycia – tło za nimi i tak jest jednolite) ----- */
+.karta, .zadanie, .bez-daty, .kal-siatka, .okno {
+  background: linear-gradient(180deg, var(--karta-mocniej), var(--karta));
+  border-color: var(--ramka);
+  border-top-color: var(--ramka-jasna);
+}
+.zadanie { border-radius: var(--promien-maly); }
+/* Lewa kolorowa krawędź zadania (priorytet) zostaje widoczna */
+.zadanie.prio-ramka-1 { border-left-color: #7fa8ff; }
+.zadanie.prio-ramka-2 { border-left-color: #ffc861; }
+.zadanie.prio-ramka-3 { border-left-color: #ff7a7a; }
+.zadanie.po-terminie { border-left-color: var(--ostrzezenie); }
+
+/* ----- Przyciski ----- */
+.przycisk { background: var(--karta-mocniej); border-color: var(--ramka); border-radius: 14px; }
+.przycisk.glowny {
+  background: var(--gradient);
+  border-color: transparent;
+  color: var(--akcent-tekst);
+  box-shadow: var(--poswiata);
+}
+.odhacz { border-color: var(--tekst-slaby); }
+.zadanie.zrobione .odhacz { background: var(--gradient); border-color: transparent; }
+
+/* Chipy (listy) i przełączniki segmentowe */
+.chip, .segment, .znacznik { background: var(--karta); border-color: var(--ramka); }
+.chip[aria-current="page"], .segment:has(input:checked) {
+  background: var(--gradient); border-color: transparent; color: var(--akcent-tekst);
+  box-shadow: 0 4px 14px rgba(150, 120, 255, 0.25);
+}
+
+/* Pola formularzy */
+.dodaj input, .pole input, .pole textarea, .pole select, .pole-tytulu,
+.okno-parkingu textarea, .pole-szukania {
+  background: var(--pole); border-color: var(--ramka); color: var(--tekst);
+}
+.pole-tytulu { background: transparent; }
+.pole select option { background: var(--tlo-pelne); color: var(--tekst); }
+::placeholder { color: var(--tekst-slaby); opacity: 0.8; }
+
+/* ----- Dolny pasek – matowe szkło ----- */
+.pasek {
+  background: rgba(16, 17, 24, 0.86);  /* mało prześwitu – treść pod spodem nie rozprasza */
+  border-top: 1px solid var(--ramka);
+  -webkit-backdrop-filter: var(--rozmycie);
+  backdrop-filter: var(--rozmycie);
+}
+.pasek a[aria-current="page"] { color: var(--tekst); }
+/* Aktywna zakładka: mała świecąca kreska nad ikoną */
+.pasek a { position: relative; }
+.pasek a[aria-current="page"]::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--gradient); box-shadow: 0 0 10px rgba(150, 120, 255, 0.7);
+}
+
+/* ----- Okna (dialogi) ----- */
+.okno {
+  background: rgba(26, 28, 38, 0.92);
+  -webkit-backdrop-filter: var(--rozmycie);
+  backdrop-filter: var(--rozmycie);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border-radius: 22px;
+}
+.okno::backdrop { background: rgba(5, 6, 10, 0.6); }
+
+/* ----- Komunikat na dole ----- */
+#komunikat {
+  background: rgba(30, 32, 44, 0.9);
+  color: var(--tekst);
+  border: 1px solid var(--ramka);
+  -webkit-backdrop-filter: var(--rozmycie);
+  backdrop-filter: var(--rozmycie);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.akcja-komunikatu { color: var(--akcent-2); }
+
+/* ----- Pływający przycisk 💭 – gradient z poświatą ----- */
+.parking {
+  background: var(--gradient);
+  color: var(--akcent-tekst);
+  box-shadow: 0 8px 26px rgba(150, 120, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ----- Jedna rzecz ----- */
+.pasek-czasu { background: var(--karta-mocniej); }
+.pasek-czasu .wypelnienie { background: var(--gradient); box-shadow: 0 0 14px rgba(150, 120, 255, 0.45); }
+.pasek-czasu .wypelnienie.koniec { background: var(--ostrzezenie); box-shadow: none; }
+.odliczanie-czas, .licznik-dni { color: var(--akcent-2); }
+
+/* ----- Kalendarz ----- */
+.kal-miesiac { background: var(--ramka); border-color: var(--ramka); }
+.km-naglowek, .km-dzien { background: var(--tlo-pelne); }
+.km-dzien.inny-miesiac { background: var(--tlo); }
+/* Dzisiejszy dzień – świecące kółko z gradientem */
+.km-dzien.dzis .km-numer, .sc-dzien.dzis strong {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
+  background: var(--gradient); color: var(--akcent-tekst); font-weight: 800;
+  box-shadow: 0 0 14px rgba(150, 120, 255, 0.55);
+}
+.km-dzien.dzis { background: color-mix(in srgb, var(--akcent) 10%, var(--tlo-pelne)); }
+/* Kolorowe bloki zadań: przezroczysty kolor listy + jasna lewa krawędź */
+.kafelek, .blok {
+  background: color-mix(in srgb, var(--kolor) 30%, var(--tlo-pelne));
+  border-left-color: var(--kolor);
+  border-radius: 8px;
+  color: var(--tekst);
+}
+.blok { box-shadow: 0 2px 10px color-mix(in srgb, var(--kolor) 30%, transparent); }
+.sc-teraz { background: var(--teraz); box-shadow: 0 0 8px var(--teraz); }
+.cel-upuszczenia { background-color: color-mix(in srgb, var(--akcent) 14%, transparent); }
+
+/* ----- Obramowania fokusu – dobrze widoczne na ciemnym ----- */
+.przycisk:focus-visible, .pasek a:focus-visible, .odhacz:focus-visible,
+.usun:focus-visible, .chip:focus-visible { outline-color: var(--akcent); }
+
+/* ----- Delikatne przejścia tylko gdy system pozwala na ruch ----- */
+@media (prefers-reduced-motion: no-preference) {
+  .przycisk, .chip, .segment, .odhacz, .parking, .pasek a {
+    transition: background-color 0.15s, box-shadow 0.2s, transform 0.1s;
+  }
+}
+
+/* ----- iOS: „Ogranicz przezroczystość” → pełne, nieprzezroczyste tła ----- */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --karta: #1b1d26; --karta-mocniej: #1f2230; --pole: #1b1d26; }
+  body::before { display: none; }
+  .pasek, .okno, #komunikat {
+    background: var(--tlo-pelne);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
