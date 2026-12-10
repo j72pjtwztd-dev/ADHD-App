@@ -1,5 +1,5 @@
 // GŁÓWNY PLIK APLIKACJI
-// - przełącza widoki (Dziś, Zadania, Kalendarz, Więcej) według adresu (#dzis itd.),
+// - przełącza widoki (Dziś, Zadania, Kalendarz, Więcej, …) według adresu (#dzis itd.),
 //   adres może mieć parametr po ukośniku, np. #zadania/jutro → widok „zadania”, parametr „jutro”,
 // - włącza tryb offline (service worker).
 
@@ -10,10 +10,13 @@ import * as skupienie from './views/skupienie.js';
 import * as kalendarz from './views/kalendarz.js';
 import * as wiecej from './views/wiecej.js';
 import * as sprawy from './views/sprawy.js';
+import * as wiadomosc from './views/wiadomosc.js';
+import { wlaczParking } from './parking/parking.js';
+import { przyjmijUdostepnione } from './parking/udostepnione.js';
 import { pokazKomunikat } from './ui.js';
 
 // Mapa: nazwa w adresie → widok. Nowy ekran = nowy plik w views/ + jedna linijka tutaj.
-const WIDOKI = { dzis, zadania, zadanie, skupienie, kalendarz, wiecej, sprawy };
+const WIDOKI = { dzis, zadania, zadanie, skupienie, kalendarz, wiecej, sprawy, wiadomosc };
 const DOMYSLNY = 'dzis';
 
 async function pokazWidok() {
@@ -39,7 +42,13 @@ async function pokazWidok() {
 }
 
 window.addEventListener('hashchange', pokazWidok);
-pokazWidok();
+
+// ETAP 5: pływający przycisk 💭 „Parking myśli” na każdym ekranie
+wlaczParking();
+// ETAP 5: tekst przekazany przez „Udostępnij” (Android / Chrome) → Skrzynka
+przyjmijUdostepnione()
+  .catch((blad) => console.warn('Nie udało się przyjąć udostępnionego tekstu:', blad))
+  .finally(pokazWidok);
 
 // Tryb offline – rejestrujemy service worker (plik sw.js).
 // AKTUALIZACJE: aplikacja sama sprawdza, czy jest nowa wersja (przy starcie i po powrocie

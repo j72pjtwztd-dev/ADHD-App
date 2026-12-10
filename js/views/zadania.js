@@ -10,7 +10,7 @@ import { wczytajListy, dodajListe, zmienListe, usunListe } from '../zadania/list
 import { pokazListeZadan } from '../zadania/lista-zadan.js';
 import { oknoListy } from '../zadania/okno-listy.js';
 import { rozpoznaj } from '../zadania/szybkie-dodawanie.js';
-import { dyktuj } from '../glos.js';
+import { podlaczMikrofon } from '../glos.js';
 
 export const tytul = 'Zadania';
 
@@ -135,31 +135,7 @@ export async function pokaz(kontener, parametr) {
   // Dyktowanie głosem (etap 2). Tekst trafia do pola – zadanie dodajesz sam przyciskiem ＋,
   // więc zawsze widzisz i możesz poprawić to, co aplikacja usłyszała.
   const mikrofon = kontener.querySelector('#mikrofon');
-  let zatrzymaj = null;
-  mikrofon?.addEventListener('click', () => {
-    const pole = formularz.elements.tytul;
-    if (zatrzymaj) { zatrzymaj(); return; } // drugie stuknięcie kończy nagrywanie
-    const poczatek = pole.value.trim();
-    mikrofon.setAttribute('aria-pressed', 'true');
-    mikrofon.textContent = '⏹';
-    zatrzymaj = dyktuj({
-      naTekst: (tekst) => {
-        pole.value = [poczatek, tekst].filter(Boolean).join(' ');
-        pole.dispatchEvent(new Event('input')); // odśwież podgląd rozpoznanych pól
-      },
-      naKoniec: () => {
-        zatrzymaj = null;
-        mikrofon.setAttribute('aria-pressed', 'false');
-        mikrofon.textContent = '🎤';
-      },
-      naBlad: (kod) => {
-        if (kod === 'no-speech' || kod === 'aborted') return; // cisza – nic się nie stało
-        // Brak rozpoznawania w tej przeglądarce → mikrofon na klawiaturze iPhone'a
-        pole.focus();
-        pokazKomunikat('Stuknij 🎤 na klawiaturze i mów');
-      }
-    });
-  });
+  if (mikrofon) podlaczMikrofon(mikrofon, formularz.elements.tytul, pokazKomunikat);
 
   // Nowa lista
   kontener.querySelector('#nowa-lista').addEventListener('click', async () => {
