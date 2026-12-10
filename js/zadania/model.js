@@ -12,6 +12,11 @@
 //   listaId: "skrzynka",    // "skrzynka" albo id własnej listy
 //   podzadania: [],         // [{ id, tytul, zrobione }]
 //   powtarzanie: null,      // null | "codziennie" | "dni-robocze" | "co-tydzien" | "co-miesiac"
+//   pierwszyRuch: "",       // ETAP 2: pierwszy fizyczny ruch (≤2 min), np. "otwórz Gmaila"
+//   energia: null,          // ETAP 2: ile energii wymaga, 1 (mało) – 5 (dużo), albo null
+//   wersjaMinimum: "",      // ETAP 2: co zrobić na słaby dzień (energia 1–2)
+//   stanWykonania: null,    // ETAP 2: null | "czesciowo" | "zaplanowane" (ostatnia odpowiedź przy odhaczaniu)
+//   postepy: [],            // ETAP 2: historia odpowiedzi [{ kiedy: ISO, wynik: "zrobione"|"czesciowo"|"zaplanowane" }]
 //   ukonczone: false,
 //   ukonczonoO: null,       // kiedy odhaczono (ISO), albo null
 //   utworzono: "2026-12-10T16:00:00.000Z"
@@ -39,6 +44,11 @@ export function utworzZadanie(pola = {}) {
     listaId: SKRZYNKA,
     podzadania: [],
     powtarzanie: null,
+    pierwszyRuch: '',
+    energia: null,
+    wersjaMinimum: '',
+    stanWykonania: null,
+    postepy: [],
     ukonczone: false,
     ukonczonoO: null,
     utworzono: new Date().toISOString(),
@@ -169,6 +179,8 @@ export function nastepneWystapienie(zadanie, dzis = dzisTekst()) {
     data,
     ukonczone: false,
     ukonczonoO: null,
+    stanWykonania: null,
+    postepy: [],
     utworzono: new Date().toISOString(),
     podzadania: zadanie.podzadania.map((p) => ({ ...p, zrobione: false }))
   });
@@ -180,3 +192,24 @@ export function postepPodzadan(zadanie) {
   if (p.length === 0) return null;
   return { zrobione: p.filter((x) => x.zrobione).length, wszystkie: p.length };
 }
+
+// WYNIK PRZY ODHACZANIU (etap 2) – „odegrane w głowie” to jeszcze nie „zrobione”.
+// Klucz → opis na przycisku w okienku potwierdzenia.
+export const WYNIKI = {
+  'zrobione': '✓ Zrobione – naprawdę',
+  'czesciowo': '⏳ Częściowo – jest postęp',
+  'zaplanowane': '📝 Tylko zaplanowane'
+};
+
+// Zwraca zadanie z dopisanym wynikiem (bez zapisu). „zrobione” dodatkowo odhacza zadanie,
+// pozostałe wyniki zostawiają je na liście i zapamiętują stan.
+export function zapiszWynik(zadanie, wynik, kiedy = new Date().toISOString()) {
+  const postepy = [...(zadanie.postepy || []), { kiedy, wynik }];
+  if (wynik === 'zrobione') {
+    return { ...zadanie, postepy, stanWykonania: null, ukonczone: true, ukonczonoO: kiedy };
+  }
+  return { ...zadanie, postepy, stanWykonania: wynik };
+}
+
+// Energia: 1 (mało) – 5 (dużo). Przy energii 1–2 pokazujemy „wersję minimum”.
+export const NISKA_ENERGIA = 2;

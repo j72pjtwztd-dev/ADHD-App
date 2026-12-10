@@ -328,3 +328,15 @@ button.chip { font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--t
   background: var(--karta); border: 1px solid var(--ramka);
   font-size: 0.85rem; color: var(--tekst-slaby);
 }
+
+/* ===== ETAP 2a: pierwszy ruch, energia, dyktowanie ===== */
+/* Pierwszy fizyczny ruch pod tytułem zadania */
+.zadanie .pierwszy-ruch { font-size: 0.9rem; color: var(--akcent); overflow-wrap: anywhere; }
+/* Wyróżnione pole w szczegółach (pierwszy ruch) */
+.pole.wyroznione { color: var(--akcent); font-weight: 600; }
+/* Energia: „–” + 1..5 = 6 przycisków w rzędzie */
+.segmenty.szesc { grid-template-columns: repeat(6, 1fr); }
+/* Mikrofon w trakcie nagrywania – wyraźnie widać, że słucha */
+#mikrofon[aria-pressed="true"] { background: var(--ostrzezenie); border-color: var(--ostrzezenie); color: #fff; }
+/* Okienko „Jak poszło?” – przyciski jeden pod drugim */
+.okno .przycisk.szeroki { justify-content: flex-start; }

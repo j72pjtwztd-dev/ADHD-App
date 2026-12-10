@@ -29,6 +29,12 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - Godziny: o 10, o 10:30, 14:00. Priorytet: !1 wysoki, !2 średni, !3 niski.
 - Lista: #Nazwa (istniejąca lista). Powtarzanie: codziennie, w dni robocze, co tydzień, co miesiąc.
 
+**Etap 2a – zadanie „do ruszenia”**
+- Pole „👉 Pierwszy fizyczny ruch (do 2 minut)” w szczegółach – widać go pod tytułem na liście.
+- Energia 1–5 (⚡) i „wersja minimum” na słaby dzień.
+- Odhaczanie pyta „Jak poszło?”: Zrobione – naprawdę / Częściowo / Tylko zaplanowane. Tylko „Zrobione” kończy zadanie, pozostałe zapisują postęp (znacznik ⏳ w toku / 📝 zaplanowane).
+- 🎤 w szybkim dodawaniu – dyktowanie po polsku (bez AI). Gdy przeglądarka nie ma rozpoznawania mowy, aplikacja podpowiada mikrofon na klawiaturze iPhone'a.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -49,6 +55,8 @@ js/zadania/listy.js     – własne listy (nazwa, kolor)
 js/zadania/okno-listy.js – okno „Nowa lista / Edytuj listę”
 js/zadania/kolejka.js   – zapisy po kolei (żeby szybkie zmiany się nie nadpisywały)
 js/zadania/szybkie-dodawanie.js – rozpoznawanie zdania po polsku (nowa reguła = wpis w REGULY)
+js/zadania/okno-odhaczenia.js – okienko „Jak poszło?” przy odhaczaniu (etap 2)
+js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON
