@@ -3,12 +3,13 @@
 // Adres: #zadania/<id listy>, np. #zadania/jutro albo #zadania/l-abc. Bez id → Skrzynka.
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
-import { dzisTekst } from '../zadania/daty.js';
-import { LISTY_INTELIGENTNE, znajdzListeInteligentna, zadaniaListy, porownaj } from '../zadania/model.js';
+import { dzisTekst, opisDaty } from '../zadania/daty.js';
+import { LISTY_INTELIGENTNE, znajdzListeInteligentna, zadaniaListy, porownaj, POWTARZANIE, PRIORYTETY } from '../zadania/model.js';
 import { wczytajZadania, dodajZadanie } from '../zadania/magazyn-zadan.js';
 import { wczytajListy, dodajListe, zmienListe, usunListe } from '../zadania/listy.js';
 import { pokazListeZadan } from '../zadania/lista-zadan.js';
 import { oknoListy } from '../zadania/okno-listy.js';
+import { rozpoznaj } from '../zadania/szybkie-dodawanie.js';
 
 export const tytul = 'Zadania';
 
@@ -59,9 +60,10 @@ export async function pokaz(kontener, parametr) {
     ${lista.nowe ? `
       <form class="dodaj" autocomplete="off">
         <label for="nowe" class="ukryte">Nowe zadanie</label>
-        <input id="nowe" name="tytul" placeholder="Dodaj zadanie…" enterkeyhint="done">
+        <input id="nowe" name="tytul" placeholder="np. jutro o 10 dentysta !1 #Firma" enterkeyhint="done">
         <button class="przycisk glowny" aria-label="Dodaj">＋</button>
-      </form>` : ''}
+      </form>
+      <p class="podglad" id="podglad" aria-live="polite"></p>` : ''}
 
     <div id="lista"></div>
   `;
@@ -78,18 +80,52 @@ export async function pokaz(kontener, parametr) {
     });
   }
 
-  // Dodawanie zadania
+  // Podgląd: co aplikacja rozpoznała w wpisanym zdaniu (data, godzina, priorytet, lista...)
+  function podglad(w) {
+    const lista = wlasne.find((l) => l.id === w.listaId);
+    return [
+      w.data && `📅 ${opisDaty(w.data)}`,
+      w.godzina && `⏰ ${w.godzina}`,
+      w.powtarzanie && `🔁 ${POWTARZANIE[w.powtarzanie]}`,
+      w.priorytet && `❗ ${PRIORYTETY[w.priorytet]}`,
+      lista && `<span class="kropka" style="background:${bezpiecznyTekst(lista.kolor)}"></span>${bezpiecznyTekst(lista.nazwa)}`
+    ].filter(Boolean).map((t) => `<span class="znacznik">${t}</span>`).join('');
+  }
+
+  // Dodawanie zadania – szybkie dodawanie po polsku
   const formularz = kontener.querySelector('.dodaj');
+  const miejscePodgladu = kontener.querySelector('#podglad');
+  const rozpoznajWpis = (tekst) => rozpoznaj(tekst, { dzis: dzisTekst(), listy: wlasne });
+
+  formularz?.elements.tytul.addEventListener('input', (e) => {
+    const tekst = e.target.value.trim();
+    miejscePodgladu.innerHTML = tekst ? podglad(rozpoznajWpis(tekst)) : '';
+  });
+
   formularz?.addEventListener('submit', async (zdarzenie) => {
     zdarzenie.preventDefault();
     const pole = formularz.elements.tytul;
-    const tytulZadania = pole.value.trim();
-    if (!tytulZadania) return;
+    const tekst = pole.value.trim();
+    if (!tekst) return;
     // Czyścimy pole od razu – można wpisywać następne, zanim zapis się skończy
     pole.value = '';
+    miejscePodgladu.innerHTML = '';
     pole.focus();
-    await dodajZadanie({ tytul: tytulZadania, ...lista.nowe() });
+
+    // Domyślne pola tej listy (np. na „Dziś” – dzisiejsza data), nadpisane tym, co rozpoznano
+    const w = rozpoznajWpis(tekst);
+    const pola = { ...lista.nowe(), tytul: w.tytul };
+    for (const klucz of ['data', 'godzina', 'listaId', 'powtarzanie']) if (w[klucz]) pola[klucz] = w[klucz];
+    if (w.priorytet) pola.priorytet = w.priorytet;
+
+    const nowe = await dodajZadanie(pola);
     await odswiez();
+
+    // Jeśli zadanie nie pasuje do oglądanej listy, mówimy gdzie trafiło
+    if (!lista.zadania([nowe]).length) {
+      const cel = wlasne.find((l) => l.id === nowe.listaId)?.nazwa || (nowe.data ? opisDaty(nowe.data) : 'Skrzynka');
+      pokazKomunikat(`Dodano: ${nowe.tytul} → ${cel}`);
+    }
   });
 
   // Nowa lista

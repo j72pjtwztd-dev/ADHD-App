@@ -318,3 +318,13 @@ button.chip { font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--t
 .segment:has(input:focus-visible) { outline: 3px solid var(--akcent); outline-offset: 2px; }
 
 .przycisk.ostrzezenie { color: var(--ostrzezenie); }
+
+/* ===== ETAP 1c: podgląd szybkiego dodawania ===== */
+.podglad { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 8px; min-height: 0; }
+.podglad:empty { display: none; }
+.znacznik {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--karta); border: 1px solid var(--ramka);
+  font-size: 0.85rem; color: var(--tekst-slaby);
+}
