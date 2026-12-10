@@ -5,12 +5,18 @@ Działa na iPhonie, iPadzie i Macu – instalowana z Safari, działa też bez in
 
 Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 
-## Etap 0 – szkielet (ten kod)
+## Co już działa
 
-- Ekrany: Dziś, Skrzynka, Kalendarz, Więcej (na razie bez zadań).
+**Etap 0 – szkielet**
+- Ekrany: Dziś, Zadania, Kalendarz, Więcej.
 - Tryb offline i instalacja na ekranie początkowym.
 - Osobny moduł zapisu danych (teraz w przeglądarce, później własny serwer).
 - Kopia zapasowa: zapis i wczytanie pliku JSON (ekran „Więcej”).
+
+**Etap 1a – podstawy zadań**
+- Zakładka „Zadania”: Skrzynka i listy Dziś, Jutro, Następne 7 dni, Wszystkie, Ukończone.
+- Dodawanie zadania, odhaczanie, usuwanie, przycisk „Cofnij”.
+- Ekran „Dziś” pokazuje zadania na dziś i zaległe.
 
 ## Jak zbudowany jest kod
 
@@ -24,10 +30,15 @@ css/style.css           – wygląd (kolory na górze pliku)
 js/app.js               – przełączanie ekranów
 js/ui.js                – drobne pomocniki (komunikaty, daty)
 js/views/*.js           – poszczególne ekrany (jeden plik = jeden ekran)
+js/zadania/model.js     – jak wygląda zadanie, listy inteligentne, sortowanie (bez zapisu)
+js/zadania/magazyn-zadan.js – dodaj / odhacz / usuń / cofnij (zapis przez adapter)
+js/zadania/lista-zadan.js   – wygląd listy zadań (wspólny dla kilku ekranów)
+js/zadania/daty.js      – pomocniki do dat („Dziś”, „Jutro”, +N dni)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON
 icons/                  – ikony aplikacji
+testy/                  – testy logiki: `node --test "testy/*.test.js"`
 ```
 
 ## Publikacja przez GitHub Pages (darmowa)

@@ -1,19 +1,28 @@
-// Widok „Dziś” – ekran startowy. W kolejnych etapach: jedna najważniejsza rzecz na dziś.
+// Widok „Dziś” – ekran startowy: zadania na dziś i zaległe.
+// W kolejnych etapach: jedna najważniejsza rzecz na dziś (tryb „Jedna rzecz”).
 
 import { dzisiajSlownie } from '../ui.js';
+import { zadaniaListy } from '../zadania/model.js';
+import { wczytajZadania } from '../zadania/magazyn-zadan.js';
+import { pokazListeZadan } from '../zadania/lista-zadan.js';
 
 export const tytul = 'Dziś';
 
-export function pokaz(kontener) {
+export async function pokaz(kontener) {
   kontener.innerHTML = `
     <h1>Dzień dobry</h1>
     <p class="podtytul">${dzisiajSlownie()}</p>
-
-    <div class="karta">
-      <h2>Twoja jedna rzecz</h2>
-      <p>Wkrótce tu zobaczysz jedno najważniejsze zadanie na dziś.</p>
-    </div>
-
-    <p class="podtytul">Aplikacja działa też bez internetu.</p>
+    <div id="lista"></div>
+    <p><a class="przycisk szeroki" href="#zadania/dzis">＋ Dodaj zadanie na dziś</a></p>
   `;
+
+  const miejsceListy = kontener.querySelector('#lista');
+  async function odswiez() {
+    const zadania = zadaniaListy('dzis', await wczytajZadania());
+    pokazListeZadan(miejsceListy, zadania, {
+      poZmianie: odswiez,
+      pustyTekst: 'Na dziś nic nie zaplanowano. Możesz odpocząć albo dodać jedną rzecz.'
+    });
+  }
+  await odswiez();
 }

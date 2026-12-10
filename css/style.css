@@ -150,3 +150,101 @@ p { margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ===== ZADANIA (etap 1) ===== */
+
+/* Tekst tylko dla czytników ekranu */
+.ukryte {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Pasek wyboru listy – przewijany w poziomie na telefonie */
+.chipy {
+  display: flex; gap: 8px; overflow-x: auto;
+  margin: 12px -20px; padding: 4px 20px;
+  scrollbar-width: none;
+}
+.chipy::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--min-dotyk);
+  padding: 8px 14px;
+  border: 1px solid var(--ramka); border-radius: 999px;
+  background: var(--karta); color: var(--tekst);
+  text-decoration: none; font-size: 0.95rem; white-space: nowrap;
+}
+.chip[aria-current="page"] {
+  background: var(--akcent); border-color: var(--akcent); color: var(--akcent-tekst); font-weight: 700;
+}
+
+/* Pole dodawania zadania */
+.dodaj { display: flex; gap: 8px; margin: 12px 0; }
+.dodaj input {
+  flex: 1; min-width: 0; /* bez tego pole wypycha przycisk poza ekran */
+  min-height: var(--min-dotyk);
+  padding: 10px 14px;
+  border: 1px solid var(--ramka); border-radius: 12px;
+  background: var(--karta); color: var(--tekst);
+  font: inherit; /* 18px – Safari nie powiększa ekranu przy wpisywaniu */
+}
+.dodaj input:focus { outline: 3px solid var(--akcent); outline-offset: 1px; }
+
+/* Lista zadań */
+.zadania { list-style: none; margin: 0; padding: 0; }
+.zadanie {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--karta);
+  border: 1px solid var(--ramka); border-left-width: 4px;
+  border-radius: 12px;
+  padding: 6px 6px 6px 10px; margin: 8px 0;
+}
+/* Kolor lewej krawędzi = priorytet */
+.prio-ramka-1 { border-left-color: #4a7fc1; }
+.prio-ramka-2 { border-left-color: #d49a1f; }
+.prio-ramka-3 { border-left-color: #c8453a; }
+
+.zadanie .tresc { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.zadanie .tytul { overflow-wrap: anywhere; }
+.zadanie .szczegoly { font-size: 0.85rem; color: var(--tekst-slaby); }
+.zadanie .szczegoly.zalegle { color: var(--ostrzezenie); }
+.zadanie.zrobione .tytul { text-decoration: line-through; color: var(--tekst-slaby); }
+.prio { margin-left: 4px; }
+
+/* Okrągły przycisk odhaczania – duży, łatwy do trafienia palcem */
+.odhacz {
+  flex: 0 0 auto;
+  width: var(--min-dotyk); height: var(--min-dotyk);
+  border-radius: 50%;
+  border: 2px solid var(--tekst-slaby);
+  background: transparent; color: var(--akcent-tekst);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.zadanie.zrobione .odhacz { background: var(--akcent); border-color: var(--akcent); }
+.usun {
+  flex: 0 0 auto;
+  width: var(--min-dotyk); height: var(--min-dotyk);
+  border: none; background: transparent; cursor: pointer;
+  font-size: 1.1rem; opacity: 0.6;
+}
+.usun:hover, .usun:focus-visible { opacity: 1; }
+.odhacz:focus-visible, .usun:focus-visible, .chip:focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
+
+.pusto { color: var(--tekst-slaby); text-align: center; padding: 24px 8px; }
+
+/* Komunikat z przyciskiem „Cofnij” */
+#komunikat { display: flex; align-items: center; gap: 16px; width: max-content; white-space: nowrap; }
+#komunikat[hidden] { display: none; }
+.akcja-komunikatu {
+  min-height: var(--min-dotyk); padding: 0 12px;
+  border: none; border-radius: 8px;
+  background: transparent; color: var(--akcent);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+@media (prefers-color-scheme: light) {
+  .akcja-komunikatu { color: #9fe0d9; } /* jasny kolor na ciemnym tle komunikatu */
+}
+@media (prefers-color-scheme: dark) {
+  .akcja-komunikatu { color: #2f6f6a; }
+}

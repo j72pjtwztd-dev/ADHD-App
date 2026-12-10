@@ -1,13 +1,30 @@
 // Drobne pomocniki do wyglądu, wspólne dla wszystkich widoków.
 
 // Krótki komunikat na dole ekranu, znika sam po kilku sekundach.
+// Opcjonalnie z przyciskiem akcji, np. { etykieta: 'Cofnij', wykonaj: () => ... }.
 let licznikKomunikatu;
-export function pokazKomunikat(tekst) {
+export function pokazKomunikat(tekst, akcja = null) {
   const el = document.getElementById('komunikat');
-  el.textContent = tekst;
+  el.innerHTML = '';
+  const napis = document.createElement('span');
+  napis.textContent = tekst;
+  el.append(napis);
+
+  if (akcja) {
+    const przycisk = document.createElement('button');
+    przycisk.className = 'akcja-komunikatu';
+    przycisk.textContent = akcja.etykieta;
+    przycisk.addEventListener('click', async () => {
+      el.hidden = true;
+      await akcja.wykonaj();
+    }, { once: true });
+    el.append(przycisk);
+  }
+
   el.hidden = false;
   clearTimeout(licznikKomunikatu);
-  licznikKomunikatu = setTimeout(() => { el.hidden = true; }, 3500);
+  // Z przyciskiem „Cofnij” dajemy więcej czasu na reakcję
+  licznikKomunikatu = setTimeout(() => { el.hidden = true; }, akcja ? 7000 : 3500);
 }
 
 // Zabezpiecza tekst przed wstawieniem do HTML (np. tytuł zadania wpisany przez użytkownika).

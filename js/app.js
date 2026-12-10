@@ -1,18 +1,22 @@
 // GŁÓWNY PLIK APLIKACJI
-// - przełącza widoki (Dziś, Skrzynka, Kalendarz, Więcej) według adresu (#dzis itd.),
+// - przełącza widoki (Dziś, Zadania, Kalendarz, Więcej) według adresu (#dzis itd.),
+//   adres może mieć parametr po ukośniku, np. #zadania/jutro → widok „zadania”, parametr „jutro”,
 // - włącza tryb offline (service worker).
 
 import * as dzis from './views/dzis.js';
-import * as skrzynka from './views/skrzynka.js';
+import * as zadania from './views/zadania.js';
 import * as kalendarz from './views/kalendarz.js';
 import * as wiecej from './views/wiecej.js';
 
 // Mapa: nazwa w adresie → widok. Nowy ekran = nowy plik w views/ + jedna linijka tutaj.
-const WIDOKI = { dzis, skrzynka, kalendarz, wiecej };
+const WIDOKI = { dzis, zadania, kalendarz, wiecej };
 const DOMYSLNY = 'dzis';
 
 async function pokazWidok() {
-  const trasa = location.hash.slice(1) || DOMYSLNY;
+  let [trasa, parametr] = location.hash.slice(1).split('/');
+  // Stary adres #skrzynka (z etapu 0) prowadzi teraz do listy Skrzynka
+  if (trasa === 'skrzynka') { trasa = 'zadania'; parametr = 'skrzynka'; }
+  trasa = trasa || DOMYSLNY;
   const widok = WIDOKI[trasa] || WIDOKI[DOMYSLNY];
   const nazwa = WIDOKI[trasa] ? trasa : DOMYSLNY;
 
@@ -25,7 +29,7 @@ async function pokazWidok() {
   const kontener = document.getElementById('widok');
   kontener.innerHTML = '';
   document.title = `${widok.tytul} – Asystent`;
-  await widok.pokaz(kontener);
+  await widok.pokaz(kontener, parametr);
   window.scrollTo(0, 0);
 }
 
