@@ -9,7 +9,7 @@
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
 import { opisDaty } from './daty.js';
-import { czyZalegle, postepPodzadan, NISKA_ENERGIA } from './model.js';
+import { czyZalegle, postepPodzadan, NISKA_ENERGIA, godzinaWyjscia } from './model.js';
 import { minutyDoTerminu, opisOdliczania } from './energia-terminy.js';
 import { odznaczZadanie, usunZadanie } from './magazyn-zadan.js';
 import { odhaczZPotwierdzeniem } from './okno-odhaczenia.js';
@@ -38,6 +38,7 @@ function wierszZadania(z, listy, energia) {
   // Drobne informacje pod tytułem – tylko te, które są
   const znaczniki = [
     termin && `<span class="${zalegle}">${bezpiecznyTekst(termin)}</span>`,
+    !z.ukonczone && godzinaWyjscia(z) && `<span class="wyjscie">🚗 wyjdź ${godzinaWyjscia(z)}</span>`,
     z.powtarzanie && '<span aria-label="powtarza się">🔁</span>',
     postep && `<span aria-label="podzadania">☑︎ ${postep.zrobione}/${postep.wszystkie}</span>`,
     doTerminu !== null && `<span class="termin-wewn">⏳ ${opisOdliczania(doTerminu)}</span>`,

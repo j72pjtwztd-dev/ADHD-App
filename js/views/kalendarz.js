@@ -12,13 +12,15 @@
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
 import { dzisTekst, zTekstu, opisDaty } from '../zadania/daty.js';
-import { porownaj } from '../zadania/model.js';
+import { porownaj, godzinaWyjscia } from '../zadania/model.js';
 import { wczytajZadania, dodajZadanie, wczytajZadanie, zapiszPola } from '../zadania/magazyn-zadan.js';
 import { wczytajListy } from '../zadania/listy.js';
 import { dniTygodnia, tygodnieMiesiaca, przesun, zadaniaDnia, rozlozWDniu, zMinut, celUpuszczenia } from '../kalendarz/siatka.js';
 import { wlaczPrzeciaganie } from '../kalendarz/przeciaganie.js';
 import { planDnia, opisPlanu, opisMinut, DOMYSLNY_CZAS_MIN } from '../kalendarz/plan-dnia.js';
 import { oknoNowego } from '../kalendarz/okno-nowego.js';
+import { zadaniaDoEksportu } from '../kalendarz/ics.js';
+import { eksportujDoKalendarza } from '../kalendarz/eksport-ics.js';
 
 export const tytul = 'Kalendarz';
 
@@ -115,7 +117,11 @@ function htmlSiatki(dni, zadania, listy, widok) {
       const z = b.zadanie;
       const gora = (b.start / 60) * WYS_GODZINY;
       const wysokosc = Math.max(22, ((b.koniec - b.start) / 60) * WYS_GODZINY - 2);
-      return `<a class="blok${z.ukonczone ? ' zrobione' : ''}" href="#zadanie/${encodeURIComponent(z.id)}"
+      // Dojazd – zakreskowany pasek przed zadaniem (od wyjścia do początku)
+      const dojazd = z.dojazdMin && !z.ukonczone
+        ? `<div class="dojazd" aria-hidden="true" style="top:${gora - (Math.min(z.dojazdMin, b.start) / 60) * WYS_GODZINY}px;height:${(Math.min(z.dojazdMin, b.start) / 60) * WYS_GODZINY}px;left:${(b.tor / b.torow) * 100}%;width:${100 / b.torow}%">🚗 ${godzinaWyjscia(z)}</div>`
+        : '';
+      return dojazd + `<a class="blok${z.ukonczone ? ' zrobione' : ''}" href="#zadanie/${encodeURIComponent(z.id)}"
         data-id="${bezpiecznyTekst(z.id)}"
         style="top:${gora}px;height:${wysokosc}px;left:${(b.tor / b.torow) * 100}%;width:${100 / b.torow}%;--kolor:${bezpiecznyTekst(kolorZadania(z, listy))}">
         <span class="godz">${z.godzina}–${zMinut(b.koniec)}</span> ${bezpiecznyTekst(z.tytul)}</a>`;
@@ -185,7 +191,10 @@ export async function pokaz(kontener, parametr) {
       </div>
       <div class="kal-uklad">
         <section class="kal-glowny" id="kal-glowny"></section>
-        <aside id="kal-bez-daty"></aside>
+        <aside>
+          <div id="kal-bez-daty"></div>
+          <button class="przycisk szeroki" id="eksport-ics">📤 Wszystko do Kalendarza Apple</button>
+        </aside>
       </div>
     </div>`;
 
@@ -248,6 +257,17 @@ export async function pokaz(kontener, parametr) {
     await dodajZadanie({ ...nowe, ...wynik });
     await odswiez();
     pokazKomunikat(`Dodano: ${wynik.tytul} (${[nowe.godzina, opisMinut(wynik.czasMin)].filter(Boolean).join(', ')})`);
+  });
+
+  // Eksport całości: wszystkie nieukończone zadania z datą, z alarmami
+  kontener.querySelector('#eksport-ics').addEventListener('click', async () => {
+    try {
+      const liczba = await eksportujDoKalendarza(zadaniaDoEksportu(await wczytajZadania()), `zadania ${dzisTekst()}`);
+      if (!liczba) pokazKomunikat('Nie ma zadań z datą do eksportu.');
+    } catch (blad) {
+      console.error(blad);
+      pokazKomunikat('Nie udało się przygotować pliku.');
+    }
   });
 
   // Przeciąganie: upuszczone zadanie dostaje nową datę/godzinę; „Cofnij” przywraca poprzednie

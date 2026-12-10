@@ -457,3 +457,14 @@ main:has(.kal) { max-width: 1200px; }
 body.przeciaganie, body.przeciaganie * { cursor: grabbing !important; }
 /* Miejsce, nad którym jest zadanie */
 .cel-upuszczenia { outline: 3px dashed var(--akcent); outline-offset: -3px; background-color: color-mix(in srgb, var(--akcent) 10%, var(--karta)); }
+
+/* ===== ETAP 3c: dojazd i alarm wyjścia ===== */
+.zadanie .wyjscie { color: var(--akcent); font-weight: 600; }
+/* Dojazd w siatce – zakreskowany pasek przed zadaniem */
+.dojazd {
+  position: absolute; z-index: 0; pointer-events: none; overflow: hidden;
+  font-size: 0.65rem; color: var(--tekst-slaby); padding: 0 4px; margin: 0 1px;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--tekst-slaby) 18%, transparent) 6px 8px);
+  border-radius: 6px 6px 0 0;
+}
+#wyjscie[hidden] { display: none; }

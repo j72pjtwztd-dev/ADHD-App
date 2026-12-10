@@ -2,11 +2,12 @@
 // Wszystkie pola zapisują się same po zmianie (bez przycisku „Zapisz” – mniej do pamiętania).
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
-import { POWTARZANIE, PRIORYTETY, SKRZYNKA, noweId } from '../zadania/model.js';
+import { POWTARZANIE, PRIORYTETY, SKRZYNKA, noweId, godzinaWyjscia } from '../zadania/model.js';
 import { wczytajZadanie, zapiszPola, odznaczZadanie, usunZadanie } from '../zadania/magazyn-zadan.js';
 import { odhaczZPotwierdzeniem } from '../zadania/okno-odhaczenia.js';
 import { porownanieCzasu } from '../skupienie/czas.js';
 import { wczytajListy } from '../zadania/listy.js';
+import { eksportujDoKalendarza } from '../kalendarz/eksport-ics.js';
 
 export const tytul = 'Zadanie';
 export const zakladka = 'zadania'; // podświetlona pozycja w dolnym pasku
@@ -63,6 +64,11 @@ export async function pokaz(kontener, parametr) {
       <label class="pole">Ile to potrwa (minuty)
         <input type="number" name="czasMin" min="0" step="5" inputmode="numeric" value="${z.czasMin ?? ''}" placeholder="np. 30">
       </label>
+      <!-- ETAP 3: dojazd do klienta → alarm wyjścia (w Kalendarzu Apple po eksporcie .ics) -->
+      <label class="pole">🚗 Dojazd (minuty)
+        <input type="number" name="dojazdMin" min="0" step="5" inputmode="numeric" value="${z.dojazdMin ?? ''}" placeholder="np. 25">
+      </label>
+      <p class="podtytul" id="wyjscie"></p>
       <!-- ETAP 2c: sztuczny termin wewnętrzny – wcześniejszy niż prawdziwy, z odliczaniem -->
       <label class="pole">⏳ Mój termin (wcześniej niż prawdziwy)
         <input type="datetime-local" name="terminWewnetrzny" value="${bezpiecznyTekst(z.terminWewnetrzny || '')}">
@@ -115,6 +121,7 @@ export async function pokaz(kontener, parametr) {
       <button class="przycisk" aria-label="Dodaj krok">＋</button>
     </form>
 
+    <button class="przycisk szeroki" id="do-kalendarza">📅 Dodaj do Kalendarza Apple</button>
     <button class="przycisk glowny szeroki" id="odhacz">${z.ukonczone ? '↩︎ Przywróć zadanie' : '✓ Odhacz'}</button>
     <button class="przycisk szeroki" id="usun">🗑 Usuń zadanie</button>
   `;
@@ -129,6 +136,7 @@ export async function pokaz(kontener, parametr) {
     const tytulZadania = f.tytul.value.trim();
     if (!tytulZadania) { f.tytul.value = z.tytul; return; } // pusty tytuł – wracamy do starego
     const czas = parseInt(f.czasMin.value, 10);
+    const dojazd = parseInt(f.dojazdMin.value, 10);
     Object.assign(z, {
       tytul: tytulZadania,
       pierwszyRuch: f.pierwszyRuch.value.trim(),
@@ -139,11 +147,33 @@ export async function pokaz(kontener, parametr) {
       godzina: f.godzina.value || null,
       terminWewnetrzny: f.terminWewnetrzny.value || null,
       czasMin: Number.isFinite(czas) && czas > 0 ? czas : null,
+      dojazdMin: Number.isFinite(dojazd) && dojazd > 0 ? dojazd : null,
       priorytet: Number(f.priorytet.value),
       listaId: f.listaId.value,
       powtarzanie: f.powtarzanie.value || null
     });
     await zapiszPola(z.id, z);
+    pokazWyjscie();
+  });
+
+  // Podpowiedź „wyjdź o …” pod polem dojazdu
+  function pokazWyjscie() {
+    const wyjscie = godzinaWyjscia(z);
+    const el = kontener.querySelector('#wyjscie');
+    el.textContent = wyjscie ? `🚗 Wyjdź o ${wyjscie}` : (z.dojazdMin && !z.godzina ? 'Ustaw godzinę, żeby policzyć wyjście.' : '');
+    el.hidden = !el.textContent;
+  }
+  pokazWyjscie();
+
+  // --- Eksport tego zadania do Kalendarza Apple (.ics, z alarmami) ---
+  kontener.querySelector('#do-kalendarza').addEventListener('click', async () => {
+    if (!z.data) { pokazKomunikat('Najpierw ustaw datę zadania.'); return; }
+    try {
+      await eksportujDoKalendarza([z], z.tytul);
+    } catch (blad) {
+      console.error(blad);
+      pokazKomunikat('Nie udało się przygotować pliku.');
+    }
   });
 
   // --- Podzadania ---
