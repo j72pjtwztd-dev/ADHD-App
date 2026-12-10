@@ -17,6 +17,7 @@ import {
   wczytajPlatnosci, dodajPlatnosc, zaplacPlatnosc, usunPlatnosc
 } from '../sprawy/magazyn-spraw.js';
 import { wczytajZadania, zapiszPola, dodajZadanie, usunZadanie } from '../zadania/magazyn-zadan.js';
+import { wybierzKontakt } from '../kontakty/okno-kontaktow.js';
 
 export const tytul = 'Sprawy';
 export const zakladka = 'dzis'; // wchodzimy z ekranu Dziś
@@ -79,9 +80,12 @@ async function pokazObietnice(miejsce) {
         <input id="obietnica" name="tekst" placeholder="np. oddzwonić do Kowalskiego" enterkeyhint="done" required>
         <button class="przycisk glowny" aria-label="Dodaj">＋</button>
       </div>
-      <label class="pole">📞 Telefon (opcjonalnie – wtedy jest przycisk „Zadzwoń”)
-        <input name="telefon" type="tel" inputmode="tel" placeholder="np. 600 100 200">
-      </label>
+      <div class="rzad-odbiorcy">
+        <label class="pole">📞 Telefon (opcjonalnie – wtedy jest przycisk „Zadzwoń”)
+          <input name="telefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="np. 600 100 200">
+        </label>
+        <button type="button" class="przycisk" id="kontakt-obietnicy" aria-label="Wybierz z Moich kontaktów">👤</button>
+      </div>
     </form>
     <div id="lista"></div>
     <p class="podtytul" id="postep"></p>`;
@@ -117,6 +121,14 @@ async function pokazObietnice(miejsce) {
   });
 
   const form = miejsce.querySelector('form');
+  // 👤 Telefon z „Moich kontaktów” (etap 5); gdy pole „co” puste – podpowiadamy treść z imieniem
+  form.querySelector('#kontakt-obietnicy').addEventListener('click', async () => {
+    const kontakt = await wybierzKontakt();
+    if (!kontakt) return;
+    if (!kontakt.telefon) { pokazKomunikat(`${kontakt.imie} nie ma numeru telefonu.`); return; }
+    form.elements.telefon.value = kontakt.telefon;
+    if (!form.elements.tekst.value.trim()) form.elements.tekst.value = `oddzwonić: ${kontakt.imie}`;
+  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const tekst = form.elements.tekst.value.trim();

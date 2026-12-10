@@ -1,7 +1,8 @@
 // Widok „✉️ Napisz wiadomość” (etap 5) – #wiadomosc
 //
 // 1. Wybierasz: e-mail / SMS / WhatsApp.
-// 2. Wpisujesz albo dyktujesz sens wiadomości (i odbiorcę – można pominąć).
+// 2. Wpisujesz albo dyktujesz sens wiadomości. Odbiorca: 👤 z „Moich kontaktów”, wpisany ręcznie
+//    albo pominięty – wtedy wybierzesz osobę już w Wiadomościach / WhatsAppie.
 // 3. „Otwórz w …” – aplikacja otwiera Mail / Wiadomości / WhatsApp z gotową treścią.
 //    WYSYŁASZ ZAWSZE SAM – aplikacja niczego nie wysyła za Ciebie.
 // ✨ „Zredaguj z AI” działa dopiero z serwerem AI (Więcej → ✨ Serwer AI).
@@ -12,6 +13,7 @@ import { KANALY, linkWiadomosci, bladOdbiorcy } from '../wiadomosci/linki.js';
 import { wczytajSzkic, zapiszSzkic, wczytajOdbiorcow, zapamietajOdbiorce } from '../wiadomosci/magazyn-wiadomosci.js';
 import { ai } from '../ai/adapter.js';
 import { opisBledu } from '../ai/odpowiedzi.js';
+import { wybierzKontakt } from '../kontakty/okno-kontaktow.js';
 
 export const tytul = 'Napisz wiadomość';
 export const zakladka = 'wiecej';
@@ -27,7 +29,7 @@ export async function pokaz(kontener) {
     </div>
     <p class="podtytul">Aplikacja przygotuje wiadomość – wyślesz ją sam.</p>
 
-    <form class="formularz-wiadomosci" autocomplete="off">
+    <form class="formularz-wiadomosci">
       <fieldset class="segmenty trzy">
         <legend>Jak wysłać</legend>
         ${Object.entries(KANALY).map(([id, k]) => `
@@ -37,14 +39,18 @@ export async function pokaz(kontener) {
           </label>`).join('')}
       </fieldset>
 
-      <label class="pole"><span id="etykieta-odbiorcy"></span>
-        <input name="odbiorca" list="podpowiedzi-odbiorcow" value="${bezpiecznyTekst(szkic.odbiorca)}">
-      </label>
+      <div class="rzad-odbiorcy">
+        <label class="pole"><span id="etykieta-odbiorcy"></span>
+          <input name="odbiorca" list="podpowiedzi-odbiorcow" value="${bezpiecznyTekst(szkic.odbiorca)}">
+        </label>
+        <button type="button" class="przycisk" id="wybierz-kontakt" aria-label="Wybierz z Moich kontaktów">👤</button>
+      </div>
+      <p class="podtytul" id="nazwa-odbiorcy">${szkic.nazwaOdbiorcy ? `→ ${bezpiecznyTekst(szkic.nazwaOdbiorcy)}` : ''}</p>
       <datalist id="podpowiedzi-odbiorcow"></datalist>
       <p class="podtytul ostrzezenie" id="blad-odbiorcy" hidden></p>
 
       <label class="pole" id="pole-tematu">Temat
-        <input name="temat" value="${bezpiecznyTekst(szkic.temat)}" placeholder="np. Wycena – ul. Lipowa">
+        <input name="temat" autocomplete="off" value="${bezpiecznyTekst(szkic.temat)}" placeholder="np. Wycena – ul. Lipowa">
       </label>
 
       <label class="pole">Treść
@@ -63,8 +69,11 @@ export async function pokaz(kontener) {
 
   const f = kontener.querySelector('form');
   const el = (s) => kontener.querySelector(s);
+  let nazwaOdbiorcy = szkic.nazwaOdbiorcy || '';
+  let wybranyKontakt = null; // kontakt z 👤 (do zmiany kanału)
   const pobierzSzkic = () => ({
     kanal: f.elements.kanal.value,
+    nazwaOdbiorcy,
     odbiorca: f.elements.odbiorca.value.trim(),
     temat: f.elements.temat.value,
     tresc: f.elements.tresc.value
@@ -76,6 +85,8 @@ export async function pokaz(kontener) {
     const k = KANALY[kanal];
     el('#etykieta-odbiorcy').textContent = `Do – ${k.pole.toLowerCase()} (możesz pominąć)`;
     f.elements.odbiorca.type = kanal === 'mail' ? 'email' : 'tel';
+    // autouzupełnianie: iPhone może podpowiedzieć numer/mail z kontaktów nad klawiaturą
+    f.elements.odbiorca.autocomplete = kanal === 'mail' ? 'email' : 'tel';
     f.elements.odbiorca.placeholder = kanal === 'mail' ? 'np. jan@firma.pl' : 'np. 600 100 200';
     el('#pole-tematu').hidden = kanal !== 'mail';
     el('#otworz').textContent = `${k.ikona} Otwórz w: ${k.aplikacja}`;
@@ -87,15 +98,46 @@ export async function pokaz(kontener) {
 
   // Szkic zapisujemy na bieżąco (z małym opóźnieniem) – po powrocie z Maila wszystko jest na miejscu
   let licznikZapisu;
-  f.addEventListener('input', () => {
+  f.addEventListener('input', (e) => {
+    // Ręczna zmiana odbiorcy – nazwa z kontaktów już nie pasuje
+    if (e.target.name === 'odbiorca' && nazwaOdbiorcy) { nazwaOdbiorcy = ''; wybranyKontakt = null; el('#nazwa-odbiorcy').textContent = ''; }
     clearTimeout(licznikZapisu);
     licznikZapisu = setTimeout(() => zapiszSzkic(pobierzSzkic()), 400);
   });
   f.addEventListener('change', (e) => {
-    if (e.target.name === 'kanal') { ustawKanal(); zapiszSzkic(pobierzSzkic()); }
+    if (e.target.name !== 'kanal') return;
+    ustawKanal();
+    // Kontakt wybrany 👤 – podstawiamy jego numer albo mail dla nowego kanału
+    if (wybranyKontakt) {
+      f.elements.odbiorca.value = (f.elements.kanal.value === 'mail' ? wybranyKontakt.email : wybranyKontakt.telefon) || '';
+      if (!f.elements.odbiorca.value) { nazwaOdbiorcy = ''; el('#nazwa-odbiorcy').textContent = ''; }
+    }
+    zapiszSzkic(pobierzSzkic());
   });
 
   podlaczMikrofon(el('#mikrofon-wiad'), f.elements.tresc, pokazKomunikat);
+
+  // 👤 Wybór z „Moich kontaktów” – wpisuje numer albo mail, zależnie od kanału
+  el('#wybierz-kontakt').addEventListener('click', async () => {
+    const kontakt = await wybierzKontakt();
+    if (!kontakt) return;
+    const kanal = f.elements.kanal.value;
+    let adres = kanal === 'mail' ? kontakt.email : kontakt.telefon;
+    if (!adres) {
+      // Kontakt ma tylko drugi rodzaj adresu – przełączamy kanał, żeby nic nie wpisywać ręcznie
+      const nowyKanal = kanal === 'mail' ? 'sms' : 'mail';
+      f.elements.kanal.value = nowyKanal;
+      ustawKanal();
+      adres = nowyKanal === 'mail' ? kontakt.email : kontakt.telefon;
+      pokazKomunikat(`${kontakt.imie} nie ma ${kanal === 'mail' ? 'maila' : 'numeru'} – zmieniono na ${KANALY[nowyKanal].nazwa}`);
+    }
+    f.elements.odbiorca.value = adres;
+    wybranyKontakt = kontakt;
+    nazwaOdbiorcy = kontakt.imie;
+    el('#nazwa-odbiorcy').textContent = `→ ${kontakt.imie}`;
+    el('#blad-odbiorcy').hidden = true;
+    await zapiszSzkic(pobierzSzkic());
+  });
 
   // ✨ Redagowanie przez AI (tylko z serwerem). Zawsze z „Cofnij”.
   el('#ai-redaguj').addEventListener('click', async () => {
@@ -142,7 +184,7 @@ export async function pokaz(kontener) {
   // Nowa wiadomość – czyści treść (z „Cofnij”), kanał zostaje
   el('#wyczysc').addEventListener('click', async () => {
     const poprzedni = pobierzSzkic();
-    await zapiszSzkic({ kanal: poprzedni.kanal, odbiorca: '', temat: '', tresc: '' });
+    await zapiszSzkic({ kanal: poprzedni.kanal, odbiorca: '', nazwaOdbiorcy: '', temat: '', tresc: '' });
     await pokaz(kontener);
     pokazKomunikat('Wyczyszczono', {
       etykieta: 'Cofnij',

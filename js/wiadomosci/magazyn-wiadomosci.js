@@ -1,5 +1,5 @@
 // ZAPIS SZKICU WIADOMOŚCI i ostatnich odbiorców (etap 5) – przez adapter, kolekcja „ustawienia”:
-//   { szkicWiadomosci: { kanal, odbiorca, temat, tresc },
+//   { szkicWiadomosci: { kanal, odbiorca, nazwaOdbiorcy, temat, tresc },
 //     ostatniOdbiorcy: { mail: [...], sms: [...], whatsapp: [...] } }
 // Szkic zostaje po przejściu do Maila/WhatsAppa i powrocie – nic nie ginie.
 
@@ -7,7 +7,7 @@ import { dane, KOLEKCJE } from '../storage/adapter.js';
 import { poKolei } from '../zadania/kolejka.js';
 import { dopiszOdbiorce } from './linki.js';
 
-const PUSTY_SZKIC = { kanal: 'sms', odbiorca: '', temat: '', tresc: '' };
+const PUSTY_SZKIC = { kanal: 'sms', odbiorca: '', nazwaOdbiorcy: '', temat: '', tresc: '' };
 
 export async function wczytajSzkic() {
   const u = await dane.pobierz(KOLEKCJE.ustawienia, {});

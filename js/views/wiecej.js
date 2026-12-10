@@ -11,6 +11,7 @@ import { dzisTekst } from '../zadania/daty.js';
 import { wczytajKonfiguracje, zapiszKonfiguracje } from '../ai/konfiguracja.js';
 import { ai } from '../ai/adapter.js';
 import { opisBledu } from '../ai/odpowiedzi.js';
+import { wybierzKontakt } from '../kontakty/okno-kontaktow.js';
 
 export const tytul = 'Więcej';
 
@@ -31,6 +32,7 @@ export function pokaz(kontener) {
     <div class="karta">
       <h2>✉️ Wiadomość</h2>
       <a class="przycisk szeroki" href="#wiadomosc">✉️ Napisz e-mail / SMS / WhatsApp</a>
+      <button type="button" class="przycisk szeroki" id="moje-kontakty">👤 Moje kontakty</button>
     </div>
 
     <div class="karta">
@@ -100,6 +102,9 @@ export function pokaz(kontener) {
       stanAI.textContent = `Zapisano, ale: ${opisBledu(blad)}`;
     }
   });
+
+  // Moje kontakty – to samo okienko co przy wiadomości (dodawanie, usuwanie, szukanie)
+  kontener.querySelector('#moje-kontakty').addEventListener('click', () => wybierzKontakt());
 
   // Eksport kopii
   kontener.querySelector('#eksport').addEventListener('click', async () => {
