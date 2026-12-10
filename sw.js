@@ -8,7 +8,7 @@
 // WAŻNE: po każdej zmianie plików aplikacji zwiększ numer WERSJA,
 // wtedy telefon pobierze nową wersję.
 
-const WERSJA = 'v8';
+const WERSJA = 'v9';
 const NAZWA_PAMIECI = `asystent-adhd-${WERSJA}`;
 
 // Lista plików potrzebnych do działania offline (ścieżki względne – działa też na GitHub Pages).
