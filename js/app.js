@@ -6,11 +6,12 @@
 import * as dzis from './views/dzis.js';
 import * as zadania from './views/zadania.js';
 import * as zadanie from './views/zadanie.js';
+import * as skupienie from './views/skupienie.js';
 import * as kalendarz from './views/kalendarz.js';
 import * as wiecej from './views/wiecej.js';
 
 // Mapa: nazwa w adresie → widok. Nowy ekran = nowy plik w views/ + jedna linijka tutaj.
-const WIDOKI = { dzis, zadania, zadanie, kalendarz, wiecej };
+const WIDOKI = { dzis, zadania, zadanie, skupienie, kalendarz, wiecej };
 const DOMYSLNY = 'dzis';
 
 async function pokazWidok() {

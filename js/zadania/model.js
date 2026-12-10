@@ -16,6 +16,7 @@
 //   energia: null,          // ETAP 2: ile energii wymaga, 1 (mało) – 5 (dużo), albo null
 //   wersjaMinimum: "",      // ETAP 2: co zrobić na słaby dzień (energia 1–2)
 //   stanWykonania: null,    // ETAP 2: null | "czesciowo" | "zaplanowane" (ostatnia odpowiedź przy odhaczaniu)
+//   czasFaktycznyMin: null, // ETAP 2: ile minut faktycznie pracowano (tryb „Jedna rzecz”)
 //   postepy: [],            // ETAP 2: historia odpowiedzi [{ kiedy: ISO, wynik: "zrobione"|"czesciowo"|"zaplanowane" }]
 //   ukonczone: false,
 //   ukonczonoO: null,       // kiedy odhaczono (ISO), albo null
@@ -49,6 +50,7 @@ export function utworzZadanie(pola = {}) {
     wersjaMinimum: '',
     stanWykonania: null,
     postepy: [],
+    czasFaktycznyMin: null,
     ukonczone: false,
     ukonczonoO: null,
     utworzono: new Date().toISOString(),
@@ -181,6 +183,7 @@ export function nastepneWystapienie(zadanie, dzis = dzisTekst()) {
     ukonczonoO: null,
     stanWykonania: null,
     postepy: [],
+    czasFaktycznyMin: null,
     utworzono: new Date().toISOString(),
     podzadania: zadanie.podzadania.map((p) => ({ ...p, zrobione: false }))
   });

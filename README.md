@@ -35,6 +35,12 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - Odhaczanie pyta „Jak poszło?”: Zrobione – naprawdę / Częściowo / Tylko zaplanowane. Tylko „Zrobione” kończy zadanie, pozostałe zapisują postęp (znacznik ⏳ w toku / 📝 zaplanowane).
 - 🎤 w szybkim dodawaniu – dyktowanie po polsku (bez AI). Gdy przeglądarka nie ma rozpoznawania mowy, aplikacja podpowiada mikrofon na klawiaturze iPhone'a.
 
+**Etap 2b – tryb „🎯 Jedna rzecz”**
+- Przycisk na ekranie „Dziś” (pierwsze zadanie) i w szczegółach zadania.
+- Pełny ekran bez paska: tytuł, jeden następny krok (podzadanie albo pierwszy ruch), timer z kurczącym się paskiem czasu.
+- Bez szacunku czasu – wybór 5 / 15 / 25 min. Ekran nie gaśnie w trakcie (jeśli Safari pozwala).
+- Czas pracy dopisuje się do zadania. W szczegółach: „⏱ Faktycznie: 30 min (szacunek 20 min, +50%)”.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -56,6 +62,8 @@ js/zadania/okno-listy.js – okno „Nowa lista / Edytuj listę”
 js/zadania/kolejka.js   – zapisy po kolei (żeby szybkie zmiany się nie nadpisywały)
 js/zadania/szybkie-dodawanie.js – rozpoznawanie zdania po polsku (nowa reguła = wpis w REGULY)
 js/zadania/okno-odhaczenia.js – okienko „Jak poszło?” przy odhaczaniu (etap 2)
+js/views/skupienie.js   – ekran „Jedna rzecz” (timer, pasek czasu)
+js/skupienie/czas.js    – liczenie czasu, następny krok, porównanie z szacunkiem (bez wyglądu)
 js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)

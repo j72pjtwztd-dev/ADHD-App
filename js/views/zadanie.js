@@ -5,6 +5,7 @@ import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
 import { POWTARZANIE, PRIORYTETY, SKRZYNKA, noweId } from '../zadania/model.js';
 import { wczytajZadanie, zapiszPola, odznaczZadanie, usunZadanie } from '../zadania/magazyn-zadan.js';
 import { odhaczZPotwierdzeniem } from '../zadania/okno-odhaczenia.js';
+import { porownanieCzasu } from '../skupienie/czas.js';
 import { wczytajListy } from '../zadania/listy.js';
 
 export const tytul = 'Zadanie';
@@ -34,6 +35,7 @@ export async function pokaz(kontener, parametr) {
   kontener.innerHTML = `
     <div class="naglowek-listy">
       <button class="przycisk" id="wroc">← Wróć</button>
+      ${z.ukonczone ? '' : `<a class="przycisk glowny" href="#skupienie/${encodeURIComponent(z.id)}">🎯 Jedna rzecz</a>`}
     </div>
 
     <form class="szczegoly-zadania" autocomplete="off">
@@ -61,6 +63,7 @@ export async function pokaz(kontener, parametr) {
       <label class="pole">Ile to potrwa (minuty)
         <input type="number" name="czasMin" min="0" step="5" inputmode="numeric" value="${z.czasMin ?? ''}" placeholder="np. 30">
       </label>
+      ${z.czasFaktycznyMin ? `<p class="podtytul">⏱ Faktycznie: ${bezpiecznyTekst(porownanieCzasu(z.czasMin, z.czasFaktycznyMin))}</p>` : ''}
 
       <fieldset class="segmenty">
         <legend>Priorytet</legend>

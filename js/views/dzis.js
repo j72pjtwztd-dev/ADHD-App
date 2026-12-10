@@ -1,5 +1,5 @@
 // Widok „Dziś” – ekran startowy: zadania na dziś i zaległe.
-// W kolejnych etapach: jedna najważniejsza rzecz na dziś (tryb „Jedna rzecz”).
+// Przycisk „🎯 Jedna rzecz” otwiera tryb skupienia z pierwszym zadaniem z listy.
 
 import { dzisiajSlownie } from '../ui.js';
 import { zadaniaListy } from '../zadania/model.js';
@@ -13,6 +13,7 @@ export async function pokaz(kontener) {
   kontener.innerHTML = `
     <h1>Dzień dobry</h1>
     <p class="podtytul">${dzisiajSlownie()}</p>
+    <a class="przycisk glowny szeroki" id="jedna-rzecz" href="#skupienie">🎯 Jedna rzecz – zacznij od pierwszego</a>
     <div id="lista"></div>
     <p><a class="przycisk szeroki" href="#zadania/dzis">＋ Dodaj zadanie na dziś</a></p>
   `;
@@ -21,6 +22,7 @@ export async function pokaz(kontener) {
   const listy = await wczytajListy();
   async function odswiez() {
     const zadania = zadaniaListy('dzis', await wczytajZadania());
+    kontener.querySelector('#jedna-rzecz').hidden = zadania.length === 0;
     pokazListeZadan(miejsceListy, zadania, {
       poZmianie: odswiez,
       listy,
