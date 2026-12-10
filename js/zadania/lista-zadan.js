@@ -1,41 +1,54 @@
 // WYGLĄD LISTY ZADAŃ – wspólny dla ekranów „Dziś” i „Zadania”.
 //
-// Użycie: pokazListeZadan(element, zadania, { poZmianie })
+// Użycie: pokazListeZadan(element, zadania, { poZmianie, listy })
 //   element   – gdzie wstawić listę,
 //   zadania   – już przefiltrowane i posortowane,
-//   poZmianie – funkcja wołana po odhaczeniu/usunięciu/cofnięciu (odświeża ekran).
+//   poZmianie – funkcja wołana po odhaczeniu/usunięciu/cofnięciu (odświeża ekran),
+//   listy     – własne listy (do pokazania kolorowej kropki i nazwy listy).
+// Stuknięcie w tytuł otwiera szczegóły zadania (#zadanie/<id>).
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
 import { opisDaty } from './daty.js';
-import { czyZalegle } from './model.js';
+import { czyZalegle, postepPodzadan } from './model.js';
 import { odhaczZadanie, odznaczZadanie, usunZadanie } from './magazyn-zadan.js';
 
 // Znaczniki priorytetu (kolor ustawia CSS przez klasę prio-1..3).
 const NAZWY_PRIORYTETU = { 1: 'niski', 2: 'średni', 3: 'wysoki' };
 
-function wierszZadania(z) {
+function wierszZadania(z, listy) {
   const termin = [opisDaty(z.data), z.godzina].filter(Boolean).join(', ');
   const zalegle = czyZalegle(z) ? ' zalegle' : '';
-  const prio = z.priorytet ? `<span class="prio prio-${z.priorytet}">priorytet ${NAZWY_PRIORYTETU[z.priorytet]}</span>` : '';
+  const lista = listy.find((l) => l.id === z.listaId);
+  const postep = postepPodzadan(z);
+
+  // Drobne informacje pod tytułem – tylko te, które są
+  const znaczniki = [
+    termin && `<span class="${zalegle}">${bezpiecznyTekst(termin)}</span>`,
+    z.powtarzanie && '<span aria-label="powtarza się">🔁</span>',
+    postep && `<span aria-label="podzadania">☑︎ ${postep.zrobione}/${postep.wszystkie}</span>`,
+    z.priorytet && `<span class="prio prio-${z.priorytet}">priorytet ${NAZWY_PRIORYTETU[z.priorytet]}</span>`,
+    lista && `<span><span class="kropka" style="background:${bezpiecznyTekst(lista.kolor)}"></span>${bezpiecznyTekst(lista.nazwa)}</span>`
+  ].filter(Boolean);
+
   return `
     <li class="zadanie${z.ukonczone ? ' zrobione' : ''} prio-ramka-${z.priorytet}" data-id="${bezpiecznyTekst(z.id)}">
       <button class="odhacz" data-akcja="odhacz"
         aria-label="${z.ukonczone ? 'Przywróć' : 'Odhacz'}: ${bezpiecznyTekst(z.tytul)}"
         aria-pressed="${z.ukonczone}">${z.ukonczone ? '✓' : ''}</button>
-      <div class="tresc">
+      <a class="tresc" href="#zadanie/${encodeURIComponent(z.id)}">
         <span class="tytul">${bezpiecznyTekst(z.tytul)}</span>
-        ${termin || prio ? `<span class="szczegoly${zalegle}">${bezpiecznyTekst(termin)} ${prio}</span>` : ''}
-      </div>
+        ${znaczniki.length ? `<span class="szczegoly">${znaczniki.join(' · ')}</span>` : ''}
+      </a>
       <button class="usun" data-akcja="usun" aria-label="Usuń: ${bezpiecznyTekst(z.tytul)}">🗑</button>
     </li>`;
 }
 
-export function pokazListeZadan(element, zadania, { poZmianie, pustyTekst = 'Nic tu nie ma. Spokojnie.' } = {}) {
+export function pokazListeZadan(element, zadania, { poZmianie, listy = [], pustyTekst = 'Nic tu nie ma. Spokojnie.' } = {}) {
   if (zadania.length === 0) {
     element.innerHTML = `<p class="pusto">${bezpiecznyTekst(pustyTekst)}</p>`;
     return;
   }
-  element.innerHTML = `<ul class="zadania">${zadania.map(wierszZadania).join('')}</ul>`;
+  element.innerHTML = `<ul class="zadania">${zadania.map((z) => wierszZadania(z, listy)).join('')}</ul>`;
 
   // Jedno nasłuchiwanie na całą listę – sprawdzamy, który przycisk kliknięto.
   element.onclick = async (zdarzenie) => {
@@ -52,8 +65,9 @@ export function pokazListeZadan(element, zadania, { poZmianie, pustyTekst = 'Nic
         cofnij = await odznaczZadanie(id);
         tekst = 'Przywrócono zadanie';
       } else {
-        cofnij = await odhaczZadanie(id);
-        tekst = 'Zrobione 👍';
+        const wynik = await odhaczZadanie(id);
+        cofnij = wynik.cofnij;
+        tekst = wynik.nastepne ? `Zrobione 👍 Następne: ${opisDaty(wynik.nastepne.data)}` : 'Zrobione 👍';
       }
     } else {
       cofnij = await usunZadanie(id);

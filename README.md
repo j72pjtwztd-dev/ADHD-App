@@ -18,6 +18,11 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - Dodawanie zadania, odhaczanie, usuwanie, przycisk „Cofnij”.
 - Ekran „Dziś” pokazuje zadania na dziś i zaległe.
 
+**Etap 1b – szczegóły zadania i własne listy**
+- Stuknięcie w zadanie otwiera szczegóły: notatki, data, godzina, czas trwania, priorytet, lista, powtarzanie, podzadania (zapis automatyczny).
+- Własne listy z kolorami („＋ Lista”, ✏️ edycja; usunięcie listy przenosi zadania do Skrzynki).
+- Powtarzanie: codziennie, dni robocze, co tydzień, co miesiąc. Odhaczenie tworzy następne wystąpienie (Cofnij usuwa je z powrotem).
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -34,6 +39,9 @@ js/zadania/model.js     – jak wygląda zadanie, listy inteligentne, sortowanie
 js/zadania/magazyn-zadan.js – dodaj / odhacz / usuń / cofnij (zapis przez adapter)
 js/zadania/lista-zadan.js   – wygląd listy zadań (wspólny dla kilku ekranów)
 js/zadania/daty.js      – pomocniki do dat („Dziś”, „Jutro”, +N dni)
+js/zadania/listy.js     – własne listy (nazwa, kolor)
+js/zadania/okno-listy.js – okno „Nowa lista / Edytuj listę”
+js/zadania/kolejka.js   – zapisy po kolei (żeby szybkie zmiany się nie nadpisywały)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON

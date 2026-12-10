@@ -5,11 +5,12 @@
 
 import * as dzis from './views/dzis.js';
 import * as zadania from './views/zadania.js';
+import * as zadanie from './views/zadanie.js';
 import * as kalendarz from './views/kalendarz.js';
 import * as wiecej from './views/wiecej.js';
 
 // Mapa: nazwa w adresie → widok. Nowy ekran = nowy plik w views/ + jedna linijka tutaj.
-const WIDOKI = { dzis, zadania, kalendarz, wiecej };
+const WIDOKI = { dzis, zadania, zadanie, kalendarz, wiecej };
 const DOMYSLNY = 'dzis';
 
 async function pokazWidok() {
@@ -18,7 +19,8 @@ async function pokazWidok() {
   if (trasa === 'skrzynka') { trasa = 'zadania'; parametr = 'skrzynka'; }
   trasa = trasa || DOMYSLNY;
   const widok = WIDOKI[trasa] || WIDOKI[DOMYSLNY];
-  const nazwa = WIDOKI[trasa] ? trasa : DOMYSLNY;
+  // Widok może wskazać inną zakładkę do podświetlenia (np. szczegóły zadania → „Zadania”)
+  const nazwa = widok.zakladka || (WIDOKI[trasa] ? trasa : DOMYSLNY);
 
   // Zaznacz aktywną pozycję w dolnym pasku
   document.querySelectorAll('.pasek a').forEach((a) => {

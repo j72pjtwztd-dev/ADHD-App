@@ -5,6 +5,7 @@ import { dzisiajSlownie } from '../ui.js';
 import { zadaniaListy } from '../zadania/model.js';
 import { wczytajZadania } from '../zadania/magazyn-zadan.js';
 import { pokazListeZadan } from '../zadania/lista-zadan.js';
+import { wczytajListy } from '../zadania/listy.js';
 
 export const tytul = 'Dziś';
 
@@ -17,10 +18,12 @@ export async function pokaz(kontener) {
   `;
 
   const miejsceListy = kontener.querySelector('#lista');
+  const listy = await wczytajListy();
   async function odswiez() {
     const zadania = zadaniaListy('dzis', await wczytajZadania());
     pokazListeZadan(miejsceListy, zadania, {
       poZmianie: odswiez,
+      listy,
       pustyTekst: 'Na dziś nic nie zaplanowano. Możesz odpocząć albo dodać jedną rzecz.'
     });
   }
