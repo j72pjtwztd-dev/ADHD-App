@@ -53,7 +53,10 @@ const PLIKI = [
 self.addEventListener('install', (zdarzenie) => {
   zdarzenie.waitUntil(
     caches.open(NAZWA_PAMIECI)
-      .then((pamiec) => pamiec.addAll(PLIKI))
+      // cache: 'reload' – pobieramy prosto z serwera, z pominięciem pamięci podręcznej
+      // przeglądarki (GitHub Pages trzyma pliki do 10 min – bez tego nowa wersja
+      // mogłaby zapisać stare pliki).
+      .then((pamiec) => pamiec.addAll(PLIKI.map((plik) => new Request(plik, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
