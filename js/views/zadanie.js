@@ -63,6 +63,10 @@ export async function pokaz(kontener, parametr) {
       <label class="pole">Ile to potrwa (minuty)
         <input type="number" name="czasMin" min="0" step="5" inputmode="numeric" value="${z.czasMin ?? ''}" placeholder="np. 30">
       </label>
+      <!-- ETAP 2c: sztuczny termin wewnętrzny – wcześniejszy niż prawdziwy, z odliczaniem -->
+      <label class="pole">⏳ Mój termin (wcześniej niż prawdziwy)
+        <input type="datetime-local" name="terminWewnetrzny" value="${bezpiecznyTekst(z.terminWewnetrzny || '')}">
+      </label>
       ${z.czasFaktycznyMin ? `<p class="podtytul">⏱ Faktycznie: ${bezpiecznyTekst(porownanieCzasu(z.czasMin, z.czasFaktycznyMin))}</p>` : ''}
 
       <fieldset class="segmenty">
@@ -133,6 +137,7 @@ export async function pokaz(kontener, parametr) {
       notatki: f.notatki.value,
       data: f.data.value || null,
       godzina: f.godzina.value || null,
+      terminWewnetrzny: f.terminWewnetrzny.value || null,
       czasMin: Number.isFinite(czas) && czas > 0 ? czas : null,
       priorytet: Number(f.priorytet.value),
       listaId: f.listaId.value,

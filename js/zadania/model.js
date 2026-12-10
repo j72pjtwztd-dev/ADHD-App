@@ -16,6 +16,7 @@
 //   energia: null,          // ETAP 2: ile energii wymaga, 1 (mało) – 5 (dużo), albo null
 //   wersjaMinimum: "",      // ETAP 2: co zrobić na słaby dzień (energia 1–2)
 //   stanWykonania: null,    // ETAP 2: null | "czesciowo" | "zaplanowane" (ostatnia odpowiedź przy odhaczaniu)
+//   terminWewnetrzny: null, // ETAP 2: sztuczny termin „dla siebie”, "RRRR-MM-DDTHH:MM", albo null
 //   czasFaktycznyMin: null, // ETAP 2: ile minut faktycznie pracowano (tryb „Jedna rzecz”)
 //   postepy: [],            // ETAP 2: historia odpowiedzi [{ kiedy: ISO, wynik: "zrobione"|"czesciowo"|"zaplanowane" }]
 //   ukonczone: false,
@@ -51,6 +52,7 @@ export function utworzZadanie(pola = {}) {
     stanWykonania: null,
     postepy: [],
     czasFaktycznyMin: null,
+    terminWewnetrzny: null,
     ukonczone: false,
     ukonczonoO: null,
     utworzono: new Date().toISOString(),
@@ -175,6 +177,15 @@ export function nastepneWystapienie(zadanie, dzis = dzisTekst()) {
   if (!zadanie.powtarzanie) return null;
   let data = nastepnaData(zadanie.data || dzis, zadanie.powtarzanie);
   while (data < dzis) data = nastepnaData(data, zadanie.powtarzanie);
+
+  // Sztuczny termin przesuwamy o tyle samo dni co zadanie (np. „dzień wcześniej o 18:00”)
+  let terminWewnetrzny = null;
+  if (zadanie.terminWewnetrzny && zadanie.data) {
+    const [dzienTerminu, godzina] = zadanie.terminWewnetrzny.split('T');
+    const przesuniecie = Math.round((zTekstu(data) - zTekstu(zadanie.data)) / 86400000);
+    terminWewnetrzny = `${dodajDni(dzienTerminu, przesuniecie)}T${godzina}`;
+  }
+
   return utworzZadanie({
     ...structuredClone(zadanie),
     id: noweId(),
@@ -184,6 +195,7 @@ export function nastepneWystapienie(zadanie, dzis = dzisTekst()) {
     stanWykonania: null,
     postepy: [],
     czasFaktycznyMin: null,
+    terminWewnetrzny,
     utworzono: new Date().toISOString(),
     podzadania: zadanie.podzadania.map((p) => ({ ...p, zrobione: false }))
   });
