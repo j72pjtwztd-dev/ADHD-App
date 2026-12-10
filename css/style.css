@@ -340,3 +340,18 @@ button.chip { font: inherit; font-size: 0.95rem; cursor: pointer; color: var(--t
 #mikrofon[aria-pressed="true"] { background: var(--ostrzezenie); border-color: var(--ostrzezenie); color: #fff; }
 /* Okienko „Jak poszło?” – przyciski jeden pod drugim */
 .okno .przycisk.szeroki { justify-content: flex-start; }
+
+/* ===== ETAP 2b: tryb „Jedna rzecz” ===== */
+/* Bez dolnego paska – tylko jedno zadanie na ekranie */
+body.tryb-skupienia .pasek { display: none; }
+body.tryb-skupienia main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.skupienie-tytul { font-size: 2rem; line-height: 1.25; overflow-wrap: anywhere; margin: 4px 0 16px; }
+.krok-tekst { font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+/* Kurczący się pasek czasu – widać upływ czasu bez liczenia w głowie */
+.pasek-czasu { height: 22px; border-radius: 999px; background: var(--ramka); overflow: hidden; margin: 20px 0 6px; }
+.pasek-czasu .wypelnienie { height: 100%; width: 100%; background: var(--akcent); border-radius: 999px; transition: width 1s linear; }
+.pasek-czasu .wypelnienie.koniec { background: var(--ostrzezenie); }
+.licznik { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; margin: 4px 0 12px; }
+.przyciski-czasu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.naglowek-listy a.glowny { white-space: nowrap; }
+.przycisk[hidden] { display: none; }

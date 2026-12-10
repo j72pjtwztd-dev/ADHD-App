@@ -4,6 +4,7 @@
 import { dane, KOLEKCJE } from '../storage/adapter.js';
 import { utworzZadanie, nastepneWystapienie, zapiszWynik } from './model.js';
 import { poKolei } from './kolejka.js';
+import { dodajCzasPracy } from '../skupienie/czas.js';
 
 // Wszystkie zadania z magazynu.
 export function wczytajZadania() {
@@ -66,6 +67,11 @@ export function odhaczZadanie(id, wynik = 'zrobione') {
 // Zapisuje zmienione pola zadania (np. z ekranu szczegółów).
 export function zapiszPola(id, pola) {
   return zmienZadanie(id, (z) => ({ ...z, ...pola }));
+}
+
+// Dolicza czas pracy z trybu „Jedna rzecz” (w sekundach).
+export function dodajCzas(id, sekundy) {
+  return zmienZadanie(id, (z) => dodajCzasPracy(z, sekundy));
 }
 
 // Jedno zadanie po id (albo undefined).
