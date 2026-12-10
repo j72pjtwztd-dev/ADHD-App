@@ -9,6 +9,7 @@ import * as zadanie from './views/zadanie.js';
 import * as skupienie from './views/skupienie.js';
 import * as kalendarz from './views/kalendarz.js';
 import * as wiecej from './views/wiecej.js';
+import { pokazKomunikat } from './ui.js';
 
 // Mapa: nazwa w adresie → widok. Nowy ekran = nowy plik w views/ + jedna linijka tutaj.
 const WIDOKI = { dzis, zadania, zadanie, skupienie, kalendarz, wiecej };
@@ -40,10 +41,26 @@ window.addEventListener('hashchange', pokazWidok);
 pokazWidok();
 
 // Tryb offline – rejestrujemy service worker (plik sw.js).
+// AKTUALIZACJE: aplikacja sama sprawdza, czy jest nowa wersja (przy starcie i po powrocie
+// do aplikacji). Gdy nowa wersja się zainstaluje, pokazujemy „Nowa wersja – Odśwież”.
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((blad) => {
+  // Czy strona już działała pod service workerem – przy pierwszej instalacji nie ma czego odświeżać
+  const bylaStaraWersja = Boolean(navigator.serviceWorker.controller);
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!bylaStaraWersja) return;
+    pokazKomunikat('Jest nowa wersja aplikacji', { etykieta: 'Odśwież', wykonaj: () => location.reload() }, true);
+  });
+
+  window.addEventListener('load', async () => {
+    try {
+      const rejestracja = await navigator.serviceWorker.register('./sw.js');
+      // iPhone często „usypia” aplikację zamiast ją zamykać – sprawdzamy przy każdym powrocie
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') rejestracja.update().catch(() => {});
+      });
+    } catch (blad) {
       console.warn('Nie udało się włączyć trybu offline:', blad);
-    });
+    }
   });
 }
