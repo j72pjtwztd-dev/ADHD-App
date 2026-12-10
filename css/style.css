@@ -490,3 +490,59 @@ body.przeciaganie, body.przeciaganie * { cursor: grabbing !important; }
 .sprawy-karta a .podtytul { font-size: 0.9rem; }
 .sprawy-pusto { margin: 4px 0 12px; font-size: 0.9rem; }
 .sprawy-pusto a { color: var(--tekst-slaby); }
+
+/* ===== ETAP 5: parking myśli, wiadomości, AI ===== */
+
+/* Pływający przycisk 💭 – nad dolnym paskiem, w prawym rogu */
+.parking {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--pasek-wys) + 16px + env(safe-area-inset-bottom));
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: var(--akcent);
+  color: var(--akcent-tekst);
+  font-size: 1.7rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  z-index: 15;
+}
+.parking:active { transform: scale(0.95); }
+.parking:focus-visible { outline: 3px solid var(--tekst); outline-offset: 3px; }
+/* W trybie „Jedna rzecz” i przy otwartym okienku – bez przycisku */
+body.tryb-skupienia .parking, body.parking-otwarty .parking { display: none; }
+/* Żeby przycisk nie zasłaniał ostatniego elementu na ekranie */
+main { padding-bottom: calc(var(--pasek-wys) + 96px + env(safe-area-inset-bottom)); }
+body.tryb-skupienia main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+.okno-parkingu textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 12px;
+  border: 1px solid var(--ramka);
+  border-radius: 10px;
+  background: var(--tlo);
+  color: var(--tekst);
+  resize: vertical;
+}
+.okno-parkingu textarea:focus { outline: 3px solid var(--akcent); outline-offset: 1px; }
+.okno-parkingu { width: min(560px, calc(100% - 24px)); }
+
+.rzad-przyciskow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#mysl-mikrofon[aria-pressed="true"], #mikrofon-wiad[aria-pressed="true"] { background: var(--ostrzezenie); border-color: var(--ostrzezenie); color: #fff; }
+.przycisk:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.segmenty.trzy { grid-template-columns: repeat(3, 1fr); }
+.segmenty.trzy .segment span { font-size: 0.9rem; }
+.pole[hidden], #blad-odbiorcy[hidden] { display: none; }
+
+.streszczenie[hidden] { display: none; }
+.streszczenie .karta { margin-top: 8px; }
+
+.serwer-ai summary { cursor: pointer; list-style: none; min-height: var(--min-dotyk); display: flex; align-items: center; }
+.serwer-ai summary::-webkit-details-marker { display: none; }
+.serwer-ai summary h2 { margin: 0; }
+.serwer-ai summary h2::after { content: ' ›'; color: var(--tekst-slaby); }
+.serwer-ai[open] summary h2::after { content: ' ⌄'; }

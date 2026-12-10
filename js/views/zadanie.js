@@ -10,6 +10,11 @@ import { wczytajListy } from '../zadania/listy.js';
 import { eksportujDoKalendarza } from '../kalendarz/eksport-ics.js';
 import { wczytajKwote } from '../sprawy/model-spraw.js';
 import { opisDaty } from '../zadania/daty.js';
+import { ai } from '../ai/adapter.js';
+import { opisBledu, streszczenieJakoTekst } from '../ai/odpowiedzi.js';
+
+// Od ilu znaków notatki uznajemy za „długi tekst” wart streszczenia.
+const DLUGI_TEKST = 300;
 
 export const tytul = 'Zadanie';
 export const zakladka = 'zadania'; // podświetlona pozycja w dolnym pasku
@@ -53,6 +58,12 @@ export async function pokaz(kontener, parametr) {
       <label class="pole">Notatki
         <textarea name="notatki" rows="3" placeholder="Szczegóły, adres, telefon…">${bezpiecznyTekst(z.notatki)}</textarea>
       </label>
+      <!-- ETAP 5: streszczenie długiego tekstu (np. przekazanego maila) – tylko z serwerem AI -->
+      <div id="streszczenie" class="streszczenie" hidden>
+        <button type="button" class="przycisk" id="strescz">✨ Streść: 3 punkty + czego ode mnie chcą</button>
+        <p class="podtytul" id="strescz-info"></p>
+        <div id="strescz-wynik"></div>
+      </div>
 
       <div class="rzad">
         <label class="pole">Data
@@ -175,10 +186,50 @@ export async function pokaz(kontener, parametr) {
   function pokazWyjscie() {
     const wyjscie = godzinaWyjscia(z);
     const el = kontener.querySelector('#wyjscie');
+    if (!el) return; // ekran już zamknięty (zmiana zapisana przy wyjściu)
     el.textContent = wyjscie ? `🚗 Wyjdź o ${wyjscie}` : (z.dojazdMin && !z.godzina ? 'Ustaw godzinę, żeby policzyć wyjście.' : '');
     el.hidden = !el.textContent;
   }
   pokazWyjscie();
+
+  // --- ✨ Streszczenie długich notatek (etap 5, wymaga serwera AI) ---
+  const blokStreszczenia = kontener.querySelector('#streszczenie');
+  const przyciskStreszczenia = kontener.querySelector('#strescz');
+  function pokazStreszczenie() {
+    blokStreszczenia.hidden = formularz.elements.notatki.value.trim().length < DLUGI_TEKST;
+    przyciskStreszczenia.disabled = !ai.dostepne();
+    kontener.querySelector('#strescz-info').textContent = ai.dostepne() ? '' : 'Wymaga serwera AI (Więcej → ✨ Serwer AI).';
+  }
+  pokazStreszczenie();
+  formularz.elements.notatki.addEventListener('input', pokazStreszczenie);
+
+  przyciskStreszczenia.addEventListener('click', async () => {
+    const wynikEl = kontener.querySelector('#strescz-wynik');
+    przyciskStreszczenia.disabled = true;
+    przyciskStreszczenia.textContent = '✨ Czytam…';
+    try {
+      const wynik = await ai.streszczenie(formularz.elements.notatki.value);
+      wynikEl.innerHTML = `
+        <div class="karta">
+          <ul>${wynik.punkty.map((p) => `<li>${bezpiecznyTekst(p)}</li>`).join('')}</ul>
+          ${wynik.oczekiwania ? `<p><strong>👉 Czego się ode mnie oczekuje:</strong> ${bezpiecznyTekst(wynik.oczekiwania)}</p>` : ''}
+          ${wynik.termin ? `<p><strong>⏰ Termin:</strong> ${bezpiecznyTekst(wynik.termin)}</p>` : ''}
+          <button type="button" class="przycisk szeroki" id="dopisz-streszczenie">Dopisz na górę notatek</button>
+        </div>`;
+      wynikEl.querySelector('#dopisz-streszczenie').addEventListener('click', () => {
+        const pole = formularz.elements.notatki;
+        pole.value = `${streszczenieJakoTekst(wynik)}\n\n${pole.value}`;
+        formularz.dispatchEvent(new Event('change')); // zapis jak przy zwykłej zmianie
+        wynikEl.innerHTML = '';
+        pokazKomunikat('Dopisano streszczenie');
+      });
+    } catch (blad) {
+      pokazKomunikat(opisBledu(blad));
+    } finally {
+      przyciskStreszczenia.disabled = !ai.dostepne();
+      przyciskStreszczenia.textContent = '✨ Streść: 3 punkty + czego ode mnie chcą';
+    }
+  });
 
   // --- Eksport tego zadania do Kalendarza Apple (.ics, z alarmami) ---
   kontener.querySelector('#do-kalendarza').addEventListener('click', async () => {

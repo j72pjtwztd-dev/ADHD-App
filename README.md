@@ -51,6 +51,12 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - 💳 Płatności: kwota, termin, powtarzanie (tydzień, miesiąc, kwartał, rok). „Zapłacone” przesuwa termin, suma do końca miesiąca.
 - 🧾 Do faktury: zadanie oznaczone jako zlecenie (w szczegółach albo znak `$` w szybkim dodawaniu) po „Zrobione” trafia na listę. Można też dopisać zlecenie ręcznie.
 
+**Etap 5 – parking myśli, wiadomości, miejsce na AI (bez serwera)**
+- 💭 Pływający przycisk na każdym ekranie: wpisz / podyktuj / wklej myśl → „Do Skrzynki”. Bez pytań, z „Cofnij”. Długi tekst: tytuł z pierwszej linijki, całość w notatkach.
+- „Udostępnij” z innej aplikacji → Skrzynka (Android, Chrome). iPhone/iPad/Mac nie pokazują PWA w „Udostępnij” – zamiast tego skopiuj tekst i użyj „📋 Wklej” w 💭.
+- ✉️ Napisz wiadomość (Więcej): e-mail / SMS / WhatsApp, odbiorca (podpowiedzi ostatnich), treść z dyktowaniem. „Otwórz w …” otwiera Mail / Wiadomości / WhatsApp z gotową treścią – wysyłasz sam. Szkic zostaje po powrocie.
+- ✨ AI (redagowanie wiadomości, streszczenie długich notatek: 3 punkty + czego ode mnie chcą + termin) – przyciski wyłączone, dopóki w „Więcej → ✨ Serwer AI” nie wpiszesz adresu serwera i tokenu.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -80,7 +86,15 @@ js/views/sprawy.js      – ekran „Sprawy” (Obiecałem, Płatności, Do fakt
 js/sprawy/model-spraw.js   – obietnice, płatności, faktury – czyste funkcje (bez zapisu)
 js/sprawy/magazyn-spraw.js – zapis obietnic i płatności (z „Cofnij”)
 js/sprawy/karta-spraw.js   – karta „📌 Sprawy” na ekranie Dziś
-js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI)
+js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI) + podlaczMikrofon()
+js/parking/             – parking myśli 💭 (model-parkingu.js czysty, parking.js przycisk i okno, udostepnione.js „Udostępnij”)
+js/views/wiadomosc.js   – ekran „Napisz wiadomość”
+js/wiadomosci/linki.js  – linki mailto: / sms: / wa.me (czyste funkcje)
+js/wiadomosci/magazyn-wiadomosci.js – szkic wiadomości i ostatni odbiorcy
+js/ai/adapter.js        – JEDYNE wejście do AI (jak storage/adapter.js); bez serwera rzuca „wymaga serwera”
+js/ai/serwer.js         – zapytania do serwera AI (Cloudflare Worker) + opis interfejsu
+js/ai/konfiguracja.js   – adres i token serwera (localStorage, poza kopią zapasową)
+js/ai/odpowiedzi.js     – sprawdzanie odpowiedzi i teksty błędów
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON

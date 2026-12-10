@@ -41,3 +41,33 @@ export function dyktuj({ naTekst, naKoniec, naBlad }) {
   }
   return () => r.stop();
 }
+
+// Podłącza przycisk 🎤 do pola tekstowego (etap 5: parking myśli, wiadomości).
+// Pierwsze stuknięcie – nagrywanie, drugie – stop. Tekst dopisuje się do pola.
+// Bez rozpoznawania mowy (np. aplikacja z ekranu początkowego iPhone'a)
+// ustawia kursor w polu i podpowiada mikrofon na klawiaturze.
+export function podlaczMikrofon(przycisk, pole, pokazKomunikat) {
+  let zatrzymaj = null;
+  przycisk.addEventListener('click', () => {
+    if (zatrzymaj) { zatrzymaj(); return; }
+    const poczatek = pole.value.trim();
+    przycisk.setAttribute('aria-pressed', 'true');
+    przycisk.textContent = '⏹';
+    zatrzymaj = dyktuj({
+      naTekst: (tekst) => {
+        pole.value = [poczatek, tekst].filter(Boolean).join(' ');
+        pole.dispatchEvent(new Event('input'));
+      },
+      naKoniec: () => {
+        zatrzymaj = null;
+        przycisk.setAttribute('aria-pressed', 'false');
+        przycisk.textContent = '🎤';
+      },
+      naBlad: (kod) => {
+        if (kod === 'no-speech' || kod === 'aborted') return;
+        pole.focus();
+        pokazKomunikat?.('Stuknij 🎤 na klawiaturze i mów');
+      }
+    });
+  });
+}
