@@ -60,7 +60,7 @@ Serwer ma limit 100 zapytań AI na dobę. Bez tego kroku limit działa „mniej 
 
 ## Krok 6. Podłączenie aplikacji
 
-W aplikacji: **Więcej** → **Asystent AI** → wpisz adres serwera i token → **Sprawdź połączenie**.
+W aplikacji: **Więcej** → **✨ Serwer AI** → wpisz adres serwera i token → **Sprawdź połączenie**.
 (Ten ekran pojawi się po scaleniu PR z podłączeniem aplikacji.)
 
 ---
