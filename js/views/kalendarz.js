@@ -6,15 +6,17 @@
 // - stuknięcie w pustą godzinę (tydzień/dzień) tworzy zadanie na tę godzinę,
 // - stuknięcie w dzień w miesiącu otwiera ten dzień,
 // - obok kalendarza (na telefonie pod nim) – zadania bez daty,
-// - realny plan dnia: suma czasu + 50% zapasu, ostrzeżenie przy przeładowaniu.
+// - realny plan dnia: suma czasu + 50% zapasu, ostrzeżenie przy przeładowaniu,
+// - przeciąganie zadań między dniami i godzinami (etap 3b, js/kalendarz/przeciaganie.js).
 // Logika (siatki, rozkład, plan) jest w js/kalendarz/ – tu tylko wygląd.
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
-import { dzisTekst, zTekstu } from '../zadania/daty.js';
+import { dzisTekst, zTekstu, opisDaty } from '../zadania/daty.js';
 import { porownaj } from '../zadania/model.js';
-import { wczytajZadania, dodajZadanie } from '../zadania/magazyn-zadan.js';
+import { wczytajZadania, dodajZadanie, wczytajZadanie, zapiszPola } from '../zadania/magazyn-zadan.js';
 import { wczytajListy } from '../zadania/listy.js';
-import { dniTygodnia, tygodnieMiesiaca, przesun, zadaniaDnia, rozlozWDniu, zMinut } from '../kalendarz/siatka.js';
+import { dniTygodnia, tygodnieMiesiaca, przesun, zadaniaDnia, rozlozWDniu, zMinut, celUpuszczenia } from '../kalendarz/siatka.js';
+import { wlaczPrzeciaganie } from '../kalendarz/przeciaganie.js';
 import { planDnia, opisPlanu, opisMinut, DOMYSLNY_CZAS_MIN } from '../kalendarz/plan-dnia.js';
 import { oknoNowego } from '../kalendarz/okno-nowego.js';
 
@@ -246,5 +248,23 @@ export async function pokaz(kontener, parametr) {
     await dodajZadanie({ ...nowe, ...wynik });
     await odswiez();
     pokazKomunikat(`Dodano: ${wynik.tytul} (${[nowe.godzina, opisMinut(wynik.czasMin)].filter(Boolean).join(', ')})`);
+  });
+
+  // Przeciąganie: upuszczone zadanie dostaje nową datę/godzinę; „Cofnij” przywraca poprzednie
+  wlaczPrzeciaganie({
+    wysGodziny: WYS_GODZINY,
+    naUpuszczenie: async (id, cel) => {
+      const z = await wczytajZadanie(id);
+      if (!z) return;
+      const nowe = celUpuszczenia({ ...cel, staraGodzina: z.godzina });
+      if (nowe.data === z.data && nowe.godzina === z.godzina) return; // nic się nie zmieniło
+      const przed = await zapiszPola(id, nowe);
+      await odswiez();
+      const gdzie = nowe.data ? [opisDaty(nowe.data), nowe.godzina].filter(Boolean).join(', ') : 'bez daty';
+      pokazKomunikat(`Przeniesiono: ${gdzie}`, {
+        etykieta: 'Cofnij',
+        wykonaj: async () => { await zapiszPola(id, { data: przed.data, godzina: przed.godzina }); await odswiez(); }
+      });
+    }
   });
 }

@@ -447,3 +447,13 @@ main:has(.kal) { max-width: 1200px; }
 .plan-krotko { font-size: 0.95rem; margin: -4px 0 12px; }
 .plan-krotko[hidden] { display: none; }
 .plan-krotko a { color: var(--akcent); white-space: nowrap; }
+
+/* ===== ETAP 3b: przeciąganie w kalendarzu ===== */
+/* Bez zaznaczania tekstu i menu podglądu linku przy przytrzymaniu palcem */
+.kal .blok, .kal .kafelek { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.kal .przenoszone { opacity: 0.35; }
+/* Kopia zadania jadąca za palcem */
+.duch { z-index: 50; pointer-events: none; opacity: 0.9; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); cursor: grabbing; }
+body.przeciaganie, body.przeciaganie * { cursor: grabbing !important; }
+/* Miejsce, nad którym jest zadanie */
+.cel-upuszczenia { outline: 3px dashed var(--akcent); outline-offset: -3px; background-color: color-mix(in srgb, var(--akcent) 10%, var(--karta)); }

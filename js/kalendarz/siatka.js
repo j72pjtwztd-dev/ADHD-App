@@ -86,3 +86,18 @@ export function rozlozWDniu(zadania, domyslnyCzasMin = 30) {
   if (grupa.length) zamknijGrupe();
   return bloki;
 }
+
+// Nowa data i godzina zadania po upuszczeniu go w kalendarzu.
+//   rodzaj "godzina"    – dzień + godzina z miejsca upuszczenia, zaokrąglona do 15 min,
+//   rodzaj "caly-dzien" – dzień bez godziny,
+//   rodzaj "dzien"      – dzień z miesiąca, godzina zostaje (`staraGodzina`),
+//   rodzaj "bez-daty"   – bez daty i godziny.
+export function celUpuszczenia({ rodzaj, data, minuty = 0, staraGodzina = null }, krokMin = 15) {
+  if (rodzaj === 'godzina') {
+    const zaokraglone = Math.round(minuty / krokMin) * krokMin;
+    return { data, godzina: zMinut(Math.min(24 * 60 - krokMin, Math.max(0, zaokraglone))) };
+  }
+  if (rodzaj === 'caly-dzien') return { data, godzina: null };
+  if (rodzaj === 'dzien') return { data, godzina: staraGodzina };
+  return { data: null, godzina: null };
+}

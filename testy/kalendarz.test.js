@@ -1,7 +1,7 @@
 // Testy kalendarza (etap 3). Uruchomienie: node --test "testy/*.test.js"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { poczatekTygodnia, dniTygodnia, tygodnieMiesiaca, przesun, naMinuty, zMinut, rozlozWDniu } from '../js/kalendarz/siatka.js';
+import { poczatekTygodnia, dniTygodnia, tygodnieMiesiaca, przesun, naMinuty, zMinut, rozlozWDniu, celUpuszczenia } from '../js/kalendarz/siatka.js';
 import { planDnia, opisMinut, opisPlanu } from '../js/kalendarz/plan-dnia.js';
 
 test('tydzień zaczyna się w poniedziałek', () => {
@@ -52,4 +52,14 @@ test('realny plan dnia: +50% i ostrzeżenie', () => {
   assert.equal(duzo.nadmiarMin, 60);
   assert.match(opisPlanu(duzo), /przenieś/);
   assert.equal(opisMinut(135), '2 godz. 15 min');
+});
+
+test('upuszczenie zadania: godzina co 15 min, dzień, bez daty', () => {
+  const D = '2026-12-11';
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'godzina', data: D, minuty: 9 * 60 + 8 }), { data: D, godzina: '09:15' });
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'godzina', data: D, minuty: -20 }), { data: D, godzina: '00:00' });
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'godzina', data: D, minuty: 24 * 60 }), { data: D, godzina: '23:45' });
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'dzien', data: D, staraGodzina: '10:00' }), { data: D, godzina: '10:00' });
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'caly-dzien', data: D }), { data: D, godzina: null });
+  assert.deepEqual(celUpuszczenia({ rodzaj: 'bez-daty', data: null }), { data: null, godzina: null });
 });
