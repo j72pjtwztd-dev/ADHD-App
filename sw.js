@@ -8,7 +8,7 @@
 // WAŻNE: po każdej zmianie plików aplikacji zwiększ numer WERSJA,
 // wtedy telefon pobierze nową wersję.
 
-const WERSJA = 'v7';
+const WERSJA = 'v8';
 const NAZWA_PAMIECI = `asystent-adhd-${WERSJA}`;
 
 // Lista plików potrzebnych do działania offline (ścieżki względne – działa też na GitHub Pages).
@@ -50,7 +50,10 @@ const PLIKI = [
 self.addEventListener('install', (zdarzenie) => {
   zdarzenie.waitUntil(
     caches.open(NAZWA_PAMIECI)
-      .then((pamiec) => pamiec.addAll(PLIKI))
+      // cache: 'reload' – pobieramy prosto z serwera, z pominięciem pamięci podręcznej
+      // przeglądarki (GitHub Pages trzyma pliki do 10 min – bez tego nowa wersja
+      // mogłaby zapisać stare pliki).
+      .then((pamiec) => pamiec.addAll(PLIKI.map((plik) => new Request(plik, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

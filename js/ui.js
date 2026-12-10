@@ -2,8 +2,9 @@
 
 // Krótki komunikat na dole ekranu, znika sam po kilku sekundach.
 // Opcjonalnie z przyciskiem akcji, np. { etykieta: 'Cofnij', wykonaj: () => ... }.
+// naStale = true – komunikat nie znika sam (np. „Nowa wersja – Odśwież”).
 let licznikKomunikatu;
-export function pokazKomunikat(tekst, akcja = null) {
+export function pokazKomunikat(tekst, akcja = null, naStale = false) {
   const el = document.getElementById('komunikat');
   el.innerHTML = '';
   const napis = document.createElement('span');
@@ -23,6 +24,7 @@ export function pokazKomunikat(tekst, akcja = null) {
 
   el.hidden = false;
   clearTimeout(licznikKomunikatu);
+  if (naStale) return;
   // Z przyciskiem „Cofnij” dajemy więcej czasu na reakcję
   licznikKomunikatu = setTimeout(() => { el.hidden = true; }, akcja ? 7000 : 3500);
 }
