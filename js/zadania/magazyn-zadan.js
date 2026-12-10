@@ -2,7 +2,7 @@
 // Zapis zawsze przez adapter (storage/adapter.js), nigdy bezpośrednio do bazy.
 
 import { dane, KOLEKCJE } from '../storage/adapter.js';
-import { utworzZadanie, nastepneWystapienie } from './model.js';
+import { utworzZadanie, nastepneWystapienie, zapiszWynik } from './model.js';
 import { poKolei } from './kolejka.js';
 
 // Wszystkie zadania z magazynu.
@@ -38,17 +38,19 @@ export function dodajZadanie(pola) {
   });
 }
 
-// Odhacza zadanie. Jeśli jest cykliczne – od razu tworzy następne wystąpienie.
+// Odhacza zadanie z wynikiem: "zrobione" (domyślnie), "czesciowo" albo "zaplanowane".
+// Tylko „zrobione” naprawdę kończy zadanie (a przy cyklicznym tworzy następne wystąpienie);
+// pozostałe wyniki zostawiają je na liście i zapisują postęp.
 // Zwraca { cofnij, nastepne } – funkcję cofającą i ewentualne nowe zadanie.
-export function odhaczZadanie(id) {
+export function odhaczZadanie(id, wynik = 'zrobione') {
   return poKolei(async () => {
     const zadania = await wczytajZadania();
     const indeks = zadania.findIndex((z) => z.id === id);
     if (indeks === -1) return { cofnij: async () => {}, nastepne: null };
     const przed = structuredClone(zadania[indeks]);
-    zadania[indeks] = { ...przed, ukonczone: true, ukonczonoO: new Date().toISOString() };
+    zadania[indeks] = zapiszWynik(przed, wynik);
 
-    const nastepne = nastepneWystapienie(przed);
+    const nastepne = wynik === 'zrobione' ? nastepneWystapienie(przed) : null;
     if (nastepne) zadania.push(nastepne);
     await zapiszZadania(zadania);
 

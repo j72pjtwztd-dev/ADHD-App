@@ -2,9 +2,9 @@
 // Wszystkie pola zapisują się same po zmianie (bez przycisku „Zapisz” – mniej do pamiętania).
 
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
-import { opisDaty } from '../zadania/daty.js';
 import { POWTARZANIE, PRIORYTETY, SKRZYNKA, noweId } from '../zadania/model.js';
-import { wczytajZadanie, zapiszPola, odhaczZadanie, odznaczZadanie, usunZadanie } from '../zadania/magazyn-zadan.js';
+import { wczytajZadanie, zapiszPola, odznaczZadanie, usunZadanie } from '../zadania/magazyn-zadan.js';
+import { odhaczZPotwierdzeniem } from '../zadania/okno-odhaczenia.js';
 import { wczytajListy } from '../zadania/listy.js';
 
 export const tytul = 'Zadanie';
@@ -40,6 +40,11 @@ export async function pokaz(kontener, parametr) {
       <label class="ukryte" for="tytul">Tytuł</label>
       <input id="tytul" name="tytul" class="pole-tytulu" value="${bezpiecznyTekst(z.tytul)}" required>
 
+      <!-- ETAP 2: pierwszy fizyczny ruch – coś, co da się zrobić rękami w 2 minuty -->
+      <label class="pole wyroznione">👉 Pierwszy fizyczny ruch (do 2 minut)
+        <input name="pierwszyRuch" value="${bezpiecznyTekst(z.pierwszyRuch || '')}" placeholder="np. otwórz Gmaila i wpisz adres klienta" enterkeyhint="done">
+      </label>
+
       <label class="pole">Notatki
         <textarea name="notatki" rows="3" placeholder="Szczegóły, adres, telefon…">${bezpiecznyTekst(z.notatki)}</textarea>
       </label>
@@ -66,6 +71,20 @@ export async function pokaz(kontener, parametr) {
           </label>`).join('')}
       </fieldset>
 
+      <!-- ETAP 2: energia potrzebna do zadania i wersja na słaby dzień -->
+      <fieldset class="segmenty szesc">
+        <legend>⚡ Ile energii wymaga (1 mało – 5 dużo)</legend>
+        ${['', 1, 2, 3, 4, 5].map((wartosc) => `
+          <label class="segment">
+            <input type="radio" name="energia" value="${wartosc}" ${(z.energia ?? '') === wartosc ? 'checked' : ''}>
+            <span>${wartosc || '–'}</span>
+          </label>`).join('')}
+      </fieldset>
+
+      <label class="pole">Wersja minimum (na słaby dzień)
+        <input name="wersjaMinimum" value="${bezpiecznyTekst(z.wersjaMinimum || '')}" placeholder="np. tylko krótki SMS: „Odezwę się jutro”" enterkeyhint="done">
+      </label>
+
       <label class="pole">Lista
         <select name="listaId">
           ${opcja(SKRZYNKA, '📥 Skrzynka', z.listaId === SKRZYNKA)}
@@ -89,7 +108,7 @@ export async function pokaz(kontener, parametr) {
       <button class="przycisk" aria-label="Dodaj krok">＋</button>
     </form>
 
-    <button class="przycisk glowny szeroki" id="odhacz">${z.ukonczone ? '↩︎ Przywróć zadanie' : '✓ Zrobione'}</button>
+    <button class="przycisk glowny szeroki" id="odhacz">${z.ukonczone ? '↩︎ Przywróć zadanie' : '✓ Odhacz'}</button>
     <button class="przycisk szeroki" id="usun">🗑 Usuń zadanie</button>
   `;
 
@@ -105,6 +124,9 @@ export async function pokaz(kontener, parametr) {
     const czas = parseInt(f.czasMin.value, 10);
     Object.assign(z, {
       tytul: tytulZadania,
+      pierwszyRuch: f.pierwszyRuch.value.trim(),
+      energia: Number(f.energia.value) || null,
+      wersjaMinimum: f.wersjaMinimum.value.trim(),
       notatki: f.notatki.value,
       data: f.data.value || null,
       godzina: f.godzina.value || null,
@@ -168,9 +190,10 @@ export async function pokaz(kontener, parametr) {
       cofnij = await odznaczZadanie(z.id);
       tekst = 'Przywrócono zadanie';
     } else {
-      const wynik = await odhaczZadanie(z.id);
-      cofnij = wynik.cofnij;
-      tekst = wynik.nastepne ? `Zrobione 👍 Następne: ${opisDaty(wynik.nastepne.data)}` : 'Zrobione 👍';
+      // Najpierw „Jak poszło?” – Anuluj nic nie zmienia
+      const wynik = await odhaczZPotwierdzeniem(z);
+      if (!wynik) return;
+      ({ cofnij, tekst } = wynik);
     }
     wroc();
     pokazKomunikat(tekst, { etykieta: 'Cofnij', wykonaj: async () => { await cofnij(); window.dispatchEvent(new HashChangeEvent('hashchange')); } });

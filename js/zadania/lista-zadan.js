@@ -10,10 +10,13 @@
 import { bezpiecznyTekst, pokazKomunikat } from '../ui.js';
 import { opisDaty } from './daty.js';
 import { czyZalegle, postepPodzadan } from './model.js';
-import { odhaczZadanie, odznaczZadanie, usunZadanie } from './magazyn-zadan.js';
+import { odznaczZadanie, usunZadanie } from './magazyn-zadan.js';
+import { odhaczZPotwierdzeniem } from './okno-odhaczenia.js';
 
 // Znaczniki priorytetu (kolor ustawia CSS przez klasę prio-1..3).
 const NAZWY_PRIORYTETU = { 1: 'niski', 2: 'średni', 3: 'wysoki' };
+// Znacznik stanu po „Jak poszło?” (zadanie zostało na liście)
+const NAZWY_STANU = { czesciowo: '⏳ w toku', zaplanowane: '📝 zaplanowane' };
 
 function wierszZadania(z, listy) {
   const termin = [opisDaty(z.data), z.godzina].filter(Boolean).join(', ');
@@ -26,6 +29,8 @@ function wierszZadania(z, listy) {
     termin && `<span class="${zalegle}">${bezpiecznyTekst(termin)}</span>`,
     z.powtarzanie && '<span aria-label="powtarza się">🔁</span>',
     postep && `<span aria-label="podzadania">☑︎ ${postep.zrobione}/${postep.wszystkie}</span>`,
+    z.stanWykonania && !z.ukonczone && `<span>${NAZWY_STANU[z.stanWykonania] || ''}</span>`,
+    z.energia && `<span aria-label="energia ${z.energia} na 5">⚡${z.energia}</span>`,
     z.priorytet && `<span class="prio prio-${z.priorytet}">priorytet ${NAZWY_PRIORYTETU[z.priorytet]}</span>`,
     lista && `<span><span class="kropka" style="background:${bezpiecznyTekst(lista.kolor)}"></span>${bezpiecznyTekst(lista.nazwa)}</span>`
   ].filter(Boolean);
@@ -37,6 +42,7 @@ function wierszZadania(z, listy) {
         aria-pressed="${z.ukonczone}">${z.ukonczone ? '✓' : ''}</button>
       <a class="tresc" href="#zadanie/${encodeURIComponent(z.id)}">
         <span class="tytul">${bezpiecznyTekst(z.tytul)}</span>
+        ${z.pierwszyRuch && !z.ukonczone ? `<span class="pierwszy-ruch">👉 ${bezpiecznyTekst(z.pierwszyRuch)}</span>` : ''}
         ${znaczniki.length ? `<span class="szczegoly">${znaczniki.join(' · ')}</span>` : ''}
       </a>
       <button class="usun" data-akcja="usun" aria-label="Usuń: ${bezpiecznyTekst(z.tytul)}">🗑</button>
@@ -65,9 +71,10 @@ export function pokazListeZadan(element, zadania, { poZmianie, listy = [], pusty
         cofnij = await odznaczZadanie(id);
         tekst = 'Przywrócono zadanie';
       } else {
-        const wynik = await odhaczZadanie(id);
-        cofnij = wynik.cofnij;
-        tekst = wynik.nastepne ? `Zrobione 👍 Następne: ${opisDaty(wynik.nastepne.data)}` : 'Zrobione 👍';
+        // Najpierw pytamy „Jak poszło?” – Anuluj nic nie zmienia
+        const wynik = await odhaczZPotwierdzeniem(zadanie);
+        if (!wynik) return;
+        ({ cofnij, tekst } = wynik);
       }
     } else {
       cofnij = await usunZadanie(id);
