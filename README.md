@@ -23,6 +23,12 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - Własne listy z kolorami („＋ Lista”, ✏️ edycja; usunięcie listy przenosi zadania do Skrzynki).
 - Powtarzanie: codziennie, dni robocze, co tydzień, co miesiąc. Odhaczenie tworzy następne wystąpienie (Cofnij usuwa je z powrotem).
 
+**Etap 1c – szybkie dodawanie po polsku**
+- Wpisz jedno zdanie, np. „jutro o 10 dentysta !1 #Firma”. Pod polem widać, co rozpoznano.
+- Daty: dziś, jutro, pojutrze, za 3 dni, za tydzień, w piątek, 12.01, 12 stycznia.
+- Godziny: o 10, o 10:30, 14:00. Priorytet: !1 wysoki, !2 średni, !3 niski.
+- Lista: #Nazwa (istniejąca lista). Powtarzanie: codziennie, w dni robocze, co tydzień, co miesiąc.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -42,6 +48,7 @@ js/zadania/daty.js      – pomocniki do dat („Dziś”, „Jutro”, +N dni)
 js/zadania/listy.js     – własne listy (nazwa, kolor)
 js/zadania/okno-listy.js – okno „Nowa lista / Edytuj listę”
 js/zadania/kolejka.js   – zapisy po kolei (żeby szybkie zmiany się nie nadpisywały)
+js/zadania/szybkie-dodawanie.js – rozpoznawanie zdania po polsku (nowa reguła = wpis w REGULY)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON
