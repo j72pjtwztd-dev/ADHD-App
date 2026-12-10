@@ -102,6 +102,13 @@ icons/                  – ikony aplikacji
 testy/                  – testy logiki: `node --test "testy/*.test.js"`
 ```
 
+## Serwer AI (Cloudflare Workers)
+
+Funkcje AI (streszczenia, pisanie wiadomości) działają przez mały serwer w chmurze Cloudflare.
+Kod serwera: `serwer/worker.js` (jeden plik do wklejenia w panelu Cloudflare).
+Instrukcja krok po kroku (konto, klucz, wdrożenie, koszty): [serwer/INSTRUKCJA.md](serwer/INSTRUKCJA.md).
+Klucz API Anthropic jest wyłącznie sekretem serwera – nigdy w kodzie aplikacji.
+
 ## Publikacja przez GitHub Pages (darmowa)
 
 Repozytorium jest prywatne. GitHub Pages dla prywatnych repozytoriów wymaga płatnego planu
