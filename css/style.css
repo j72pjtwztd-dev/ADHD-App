@@ -355,3 +355,14 @@ body.tryb-skupienia main { padding-bottom: calc(24px + env(safe-area-inset-botto
 .przyciski-czasu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .naglowek-listy a.glowny { white-space: nowrap; }
 .przycisk[hidden] { display: none; }
+
+/* ===== ETAP 2c: energia teraz, sztuczne terminy ===== */
+.odliczanie { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; border-left: 4px solid var(--akcent); }
+.odliczanie[hidden], .pozniej[hidden] { display: none; }
+.odliczanie strong { font-size: 1.15rem; overflow-wrap: anywhere; }
+.odliczanie-czas { font-size: 1.4rem; font-weight: 700; color: var(--akcent); }
+.energia-teraz .segment span { font-size: 0.85rem; }
+.zadanie .termin-wewn { color: var(--akcent); font-weight: 600; }
+/* Zadania „na lepszy moment” – schowane, ale dostępne jednym stuknięciem */
+.pozniej { margin: 16px 0; }
+.pozniej summary { min-height: var(--min-dotyk); display: flex; align-items: center; cursor: pointer; color: var(--tekst-slaby); font-weight: 600; }

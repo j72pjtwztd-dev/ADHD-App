@@ -41,6 +41,10 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - Bez szacunku czasu – wybór 5 / 15 / 25 min. Ekran nie gaśnie w trakcie (jeśli Safari pozwala).
 - Czas pracy dopisuje się do zadania. W szczegółach: „⏱ Faktycznie: 30 min (szacunek 20 min, +50%)”.
 
+**Etap 2c – energia i sztuczne terminy**
+- „⏳ Mój termin” w szczegółach – wcześniejszy niż prawdziwy. Na liście odliczanie („za 2 godz. 15 min”), na „Dziś” karta z najbliższym terminem (do 2 dób). Przy zadaniu cyklicznym termin przesuwa się razem z datą.
+- „⚡ Moja energia teraz” na „Dziś” (pamiętana do końca dnia). Zadania wymagające więcej energii chowają się pod „Na lepszy moment”. Przy energii 1–2 zamiast pierwszego ruchu widać „🪶 Minimum”.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -64,6 +68,8 @@ js/zadania/szybkie-dodawanie.js – rozpoznawanie zdania po polsku (nowa reguła
 js/zadania/okno-odhaczenia.js – okienko „Jak poszło?” przy odhaczaniu (etap 2)
 js/views/skupienie.js   – ekran „Jedna rzecz” (timer, pasek czasu)
 js/skupienie/czas.js    – liczenie czasu, następny krok, porównanie z szacunkiem (bez wyglądu)
+js/zadania/energia-terminy.js – energia i odliczanie do sztucznych terminów (bez wyglądu)
+js/zadania/energia-teraz.js   – zapamiętana „energia teraz” (tylko na dziś)
 js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
