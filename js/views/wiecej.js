@@ -3,6 +3,10 @@
 import { eksportujKopie, importujKopie } from '../storage/backup.js';
 import { dane } from '../storage/adapter.js';
 import { pokazKomunikat, bezpiecznyTekst } from '../ui.js';
+import { wczytajZadania } from '../zadania/magazyn-zadan.js';
+import { zadaniaDoEksportu } from '../kalendarz/ics.js';
+import { eksportujDoKalendarza } from '../kalendarz/eksport-ics.js';
+import { dzisTekst } from '../zadania/daty.js';
 
 export const tytul = 'Więcej';
 
@@ -24,6 +28,13 @@ export function pokaz(kontener) {
     </div>
 
     <div class="karta">
+      <h2>Kalendarz Apple</h2>
+      <p>Wyślij zadania z datą do Kalendarza – z przypomnieniami (także „wyjdź teraz”, gdy wpiszesz dojazd).</p>
+      <button class="przycisk szeroki" id="eksport-ics">📤 Wszystko do Kalendarza Apple</button>
+      <p class="podtytul">iPhone/iPad: w oknie „Udostępnij” wybierz „Zapisz w Plikach”, potem stuknij plik → „Dodaj wszystko”. Po zmianach wyślij ponownie.</p>
+    </div>
+
+    <div class="karta">
       <h2>Zainstaluj aplikację</h2>
       <p><strong>iPhone / iPad:</strong> w Safari stuknij „Udostępnij” ⬆️, potem „Do ekranu początkowego”.</p>
       <p><strong>Mac:</strong> w Safari wybierz menu „Plik” → „Dodaj do Docka”.</p>
@@ -38,6 +49,17 @@ export function pokaz(kontener) {
     } catch (blad) {
       console.error(blad);
       pokazKomunikat('Nie udało się zapisać kopii.');
+    }
+  });
+
+  // Eksport do Kalendarza Apple (.ics)
+  kontener.querySelector('#eksport-ics').addEventListener('click', async () => {
+    try {
+      const liczba = await eksportujDoKalendarza(zadaniaDoEksportu(await wczytajZadania()), `zadania ${dzisTekst()}`);
+      if (!liczba) pokazKomunikat('Nie ma zadań z datą do eksportu.');
+    } catch (blad) {
+      console.error(blad);
+      pokazKomunikat('Nie udało się przygotować pliku.');
     }
   });
 

@@ -19,6 +19,7 @@
 //   terminWewnetrzny: null, // ETAP 2: sztuczny termin „dla siebie”, "RRRR-MM-DDTHH:MM", albo null
 //   czasFaktycznyMin: null, // ETAP 2: ile minut faktycznie pracowano (tryb „Jedna rzecz”)
 //   postepy: [],            // ETAP 2: historia odpowiedzi [{ kiedy: ISO, wynik: "zrobione"|"czesciowo"|"zaplanowane" }]
+//   dojazdMin: null,        // ETAP 3: ile minut dojazdu do klienta (alarm wyjścia), albo null
 //   ukonczone: false,
 //   ukonczonoO: null,       // kiedy odhaczono (ISO), albo null
 //   utworzono: "2026-12-10T16:00:00.000Z"
@@ -53,6 +54,7 @@ export function utworzZadanie(pola = {}) {
     postepy: [],
     czasFaktycznyMin: null,
     terminWewnetrzny: null,
+    dojazdMin: null,
     ukonczone: false,
     ukonczonoO: null,
     utworzono: new Date().toISOString(),
@@ -228,3 +230,12 @@ export function zapiszWynik(zadanie, wynik, kiedy = new Date().toISOString()) {
 
 // Energia: 1 (mało) – 5 (dużo). Przy energii 1–2 pokazujemy „wersję minimum”.
 export const NISKA_ENERGIA = 2;
+
+// ALARM WYJŚCIA (etap 3): o której wyjść, żeby zdążyć – godzina zadania minus dojazd.
+// Zwraca "GG:MM" albo null (brak godziny lub dojazdu). Wcześniej niż północ → "00:00".
+export function godzinaWyjscia(zadanie) {
+  if (!zadanie.godzina || !zadanie.dojazdMin) return null;
+  const [g, m] = zadanie.godzina.split(':').map(Number);
+  const minuty = Math.max(0, g * 60 + m - zadanie.dojazdMin);
+  return `${String(Math.floor(minuty / 60)).padStart(2, '0')}:${String(minuty % 60).padStart(2, '0')}`;
+}

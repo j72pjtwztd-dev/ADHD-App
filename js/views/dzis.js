@@ -6,11 +6,13 @@
 
 import { dzisiajSlownie, bezpiecznyTekst } from '../ui.js';
 import { zadaniaListy, NISKA_ENERGIA } from '../zadania/model.js';
+import { dzisTekst } from '../zadania/daty.js';
 import { wczytajZadania } from '../zadania/magazyn-zadan.js';
 import { pokazListeZadan } from '../zadania/lista-zadan.js';
 import { wczytajListy } from '../zadania/listy.js';
 import { podzielWgEnergii, najblizszyTermin, opisOdliczania, minutyDoTerminu } from '../zadania/energia-terminy.js';
 import { wczytajEnergie, zapiszEnergie } from '../zadania/energia-teraz.js';
+import { planDnia, opisPlanu } from '../kalendarz/plan-dnia.js';
 
 export const tytul = 'Dziś';
 
@@ -22,6 +24,8 @@ export async function pokaz(kontener) {
   kontener.innerHTML = `
     <h1>Dzień dobry</h1>
     <p class="podtytul">${dzisiajSlownie()}</p>
+    <!-- ETAP 3: realny plan dnia (suma czasu + 50% zapasu) -->
+    <p class="plan-krotko" id="plan-dnia" hidden></p>
 
     <a class="karta odliczanie" id="odliczanie" hidden></a>
 
@@ -75,6 +79,13 @@ export async function pokaz(kontener) {
     wszystkie = await wczytajZadania();
     const zadania = zadaniaListy('dzis', wszystkie);
     const { teraz, pozniej } = podzielWgEnergii(zadania, energia);
+
+    // Realny plan dnia – liczony z wszystkich zadań na dziś (także zaległych)
+    const plan = planDnia(zadania);
+    const miejscePlanu = el('#plan-dnia');
+    miejscePlanu.hidden = plan.liczba === 0;
+    miejscePlanu.classList.toggle('ostrzezenie', plan.przeladowany);
+    miejscePlanu.innerHTML = `${plan.przeladowany ? '⚠️' : '🧭'} ${bezpiecznyTekst(opisPlanu(plan))} <a href="#kalendarz/dzien-${dzisTekst()}">Plan w kalendarzu</a>`;
 
     el('#jedna-rzecz').hidden = teraz.length === 0;
     el('#jedna-rzecz').href = teraz[0] ? `#skupienie/${encodeURIComponent(teraz[0].id)}` : '#skupienie';

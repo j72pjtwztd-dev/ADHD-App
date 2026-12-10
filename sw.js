@@ -8,7 +8,7 @@
 // WAŻNE: po każdej zmianie plików aplikacji zwiększ numer WERSJA,
 // wtedy telefon pobierze nową wersję.
 
-const WERSJA = 'v8';
+const WERSJA = 'v11';
 const NAZWA_PAMIECI = `asystent-adhd-${WERSJA}`;
 
 // Lista plików potrzebnych do działania offline (ścieżki względne – działa też na GitHub Pages).
@@ -40,6 +40,12 @@ const PLIKI = [
   './js/zadania/energia-terminy.js',
   './js/zadania/energia-teraz.js',
   './js/views/kalendarz.js',
+  './js/kalendarz/siatka.js',
+  './js/kalendarz/plan-dnia.js',
+  './js/kalendarz/okno-nowego.js',
+  './js/kalendarz/przeciaganie.js',
+  './js/kalendarz/ics.js',
+  './js/kalendarz/eksport-ics.js',
   './js/views/wiecej.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
