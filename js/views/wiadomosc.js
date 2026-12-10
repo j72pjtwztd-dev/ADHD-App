@@ -119,8 +119,17 @@ export async function pokaz(kontener) {
 
   // 👤 Wybór z „Moich kontaktów” – wpisuje numer albo mail, zależnie od kanału
   el('#wybierz-kontakt').addEventListener('click', async () => {
-    const kontakt = await wybierzKontakt();
+    const kontakt = await wybierzKontakt({ pozwolBezOdbiorcy: true });
     if (!kontakt) return;
+    if (kontakt.bezOdbiorcy) {
+      // Puste „Do” – Wiadomości / WhatsApp / Mail same pokażą listę kontaktów telefonu
+      f.elements.odbiorca.value = '';
+      wybranyKontakt = null;
+      nazwaOdbiorcy = '';
+      el('#nazwa-odbiorcy').textContent = '→ osobę wybierzesz po otwarciu';
+      await zapiszSzkic(pobierzSzkic());
+      return;
+    }
     const kanal = f.elements.kanal.value;
     let adres = kanal === 'mail' ? kontakt.email : kontakt.telefon;
     if (!adres) {

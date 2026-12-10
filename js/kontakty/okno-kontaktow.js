@@ -1,6 +1,7 @@
 // OKNO „WYBIERZ KONTAKT” – używane w „Napisz wiadomość” i w „Obiecałem”.
 //
 // Użycie: const kontakt = await wybierzKontakt()   // { imie, telefon, email } albo null
+//   (null także po „Wybiorę osobę w Wiadomościach / WhatsAppie” – pole „Do” zostaje puste)
 //
 // Co jest w okienku:
 // - szukanie w „Moich kontaktach” (lista w aplikacji),
@@ -16,13 +17,16 @@ import { wczytajKontakty, zapiszKontakt, usunKontakt } from './magazyn-kontaktow
 // Czy przeglądarka daje systemowy wybór kontaktu (Contact Picker API).
 export const czyKontaktyTelefonu = Boolean(globalThis.navigator?.contacts?.select);
 
-export function wybierzKontakt() {
+// pozwolBezOdbiorcy = true – przycisk „Wybiorę osobę w Wiadomościach / WhatsAppie” (tylko przy wiadomości).
+export function wybierzKontakt({ pozwolBezOdbiorcy = false } = {}) {
   return new Promise((zakoncz) => {
     let wybrany = null;
     const okno = document.createElement('dialog');
     okno.className = 'okno okno-kontaktow';
     okno.innerHTML = `
       <h2>👤 Wybierz kontakt</h2>
+      <p class="podtytul" id="wyjasnienie-kontaktow" hidden>iPhone nie pozwala tej aplikacji czytać kontaktów telefonu.
+        Dodaj tu osoby, do których często piszesz – zapamiętam je.</p>
       <label class="ukryte" for="szukaj-kontaktu">Szukaj</label>
       <input id="szukaj-kontaktu" class="pole-szukania" type="search" placeholder="Szukaj: imię albo numer" autocomplete="off">
       <ul class="lista-kontaktow" id="lista-kontaktow"></ul>
@@ -42,6 +46,7 @@ export function wybierzKontakt() {
           <button class="przycisk glowny szeroki">Zapisz i wybierz</button>
         </form>
       </details>
+      ${pozwolBezOdbiorcy ? '<button type="button" class="przycisk szeroki" id="bez-kontaktu">📲 Wybiorę osobę w Wiadomościach / WhatsAppie</button>' : ''}
       <div class="przyciski">
         <button type="button" class="przycisk" id="zamknij-kontakty">Anuluj</button>
       </div>
@@ -49,9 +54,18 @@ export function wybierzKontakt() {
     const el = (s) => okno.querySelector(s);
 
     async function pokazListe() {
-      const kontakty = szukajKontaktow(await wczytajKontakty(), el('#szukaj-kontaktu').value);
-      el('#lista-kontaktow').innerHTML = kontakty.length === 0
-        ? '<li class="pusto">Brak kontaktów. Dodaj pierwszy niżej ⬇️</li>'
+      const wszystkie = await wczytajKontakty();
+      const kontakty = szukajKontaktow(wszystkie, el('#szukaj-kontaktu').value);
+      // Pusta lista: bez szukania, od razu formularz nowego kontaktu i wyjaśnienie dlaczego
+      const pusto = wszystkie.length === 0;
+      el('#szukaj-kontaktu').hidden = pusto;
+      el('#wyjasnienie-kontaktow').hidden = !pusto;
+      if (pusto && !el('.nowy-kontakt').open) {
+        el('.nowy-kontakt').open = true;
+        el('#form-kontaktu input[name="imie"]').focus();
+      }
+      el('#lista-kontaktow').innerHTML = pusto ? '' : kontakty.length === 0
+        ? '<li class="pusto">Nikt taki nie pasuje.</li>'
         : kontakty.map((k) => `
           <li class="kontakt" data-id="${bezpiecznyTekst(k.id)}">
             <button type="button" class="wybierz">
@@ -102,7 +116,16 @@ export function wybierzKontakt() {
     });
 
     el('#zamknij-kontakty').addEventListener('click', () => okno.close());
-    okno.addEventListener('close', () => { okno.remove(); zakoncz(wybrany); });
+    // Bez wybierania: wiadomość pójdzie bez numeru, a osobę wybierzesz już w Wiadomościach / WhatsAppie
+    el('#bez-kontaktu')?.addEventListener('click', () => { wybrany = { imie: '', telefon: '', email: '', bezOdbiorcy: true }; okno.close(); });
+    // Zmiana ekranu (np. przycisk „wstecz”) zamyka okienko
+    const zamknijPrzyZmianie = () => okno.close();
+    window.addEventListener('hashchange', zamknijPrzyZmianie);
+    okno.addEventListener('close', () => {
+      window.removeEventListener('hashchange', zamknijPrzyZmianie);
+      okno.remove();
+      zakoncz(wybrany);
+    });
 
     document.body.append(okno);
     okno.showModal();
