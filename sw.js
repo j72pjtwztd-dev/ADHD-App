@@ -1,0 +1,72 @@
+// Service worker – pozwala aplikacji działać bez internetu (offline).
+//
+// Jak to działa:
+// 1. Przy instalacji zapisuje w pamięci przeglądarki wszystkie pliki aplikacji.
+// 2. Przy każdym otwarciu najpierw podaje pliki z pamięci (szybko, także offline),
+//    a w tle pobiera nowsze wersje z internetu.
+//
+// WAŻNE: po każdej zmianie plików aplikacji zwiększ numer WERSJA,
+// wtedy telefon pobierze nową wersję.
+
+const WERSJA = 'v1';
+const NAZWA_PAMIECI = `asystent-adhd-${WERSJA}`;
+
+// Lista plików potrzebnych do działania offline (ścieżki względne – działa też na GitHub Pages).
+const PLIKI = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/style.css',
+  './js/app.js',
+  './js/ui.js',
+  './js/storage/adapter.js',
+  './js/storage/indexeddb.js',
+  './js/storage/backup.js',
+  './js/views/dzis.js',
+  './js/views/skrzynka.js',
+  './js/views/kalendarz.js',
+  './js/views/wiecej.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+// Instalacja: zapisujemy pliki w pamięci.
+self.addEventListener('install', (zdarzenie) => {
+  zdarzenie.waitUntil(
+    caches.open(NAZWA_PAMIECI)
+      .then((pamiec) => pamiec.addAll(PLIKI))
+      .then(() => self.skipWaiting())
+  );
+});
+
+// Aktywacja: usuwamy stare wersje pamięci.
+self.addEventListener('activate', (zdarzenie) => {
+  zdarzenie.waitUntil(
+    caches.keys()
+      .then((nazwy) => Promise.all(
+        nazwy.filter((n) => n !== NAZWA_PAMIECI).map((n) => caches.delete(n))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Pobieranie plików: najpierw z pamięci, w tle odświeżamy z internetu.
+self.addEventListener('fetch', (zdarzenie) => {
+  const zadanie = zdarzenie.request;
+  // Obsługujemy tylko zwykłe pobieranie plików z naszej strony.
+  if (zadanie.method !== 'GET' || new URL(zadanie.url).origin !== self.location.origin) return;
+
+  zdarzenie.respondWith(
+    caches.open(NAZWA_PAMIECI).then(async (pamiec) => {
+      const zPamieci = await pamiec.match(zadanie, { ignoreSearch: true });
+      const zSieci = fetch(zadanie)
+        .then((odpowiedz) => {
+          if (odpowiedz.ok) pamiec.put(zadanie, odpowiedz.clone());
+          return odpowiedz;
+        })
+        .catch(() => zPamieci); // brak internetu – zostajemy przy wersji z pamięci
+      return zPamieci || zSieci;
+    })
+  );
+});

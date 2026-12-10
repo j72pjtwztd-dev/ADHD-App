@@ -1,0 +1,61 @@
+// Widok „Więcej” – kopia zapasowa danych i informacja o instalacji.
+
+import { eksportujKopie, importujKopie } from '../storage/backup.js';
+import { dane } from '../storage/adapter.js';
+import { pokazKomunikat, bezpiecznyTekst } from '../ui.js';
+
+export const tytul = 'Więcej';
+
+export function pokaz(kontener) {
+  kontener.innerHTML = `
+    <h1>Więcej</h1>
+
+    <div class="karta">
+      <h2>Kopia zapasowa</h2>
+      <p>Zapisz wszystkie dane do pliku. Zrób to np. raz w tygodniu.</p>
+      <button class="przycisk glowny szeroki" id="eksport">⬇️ Zapisz kopię</button>
+
+      <p>Wczytaj kopię z pliku.
+        <span class="ostrzezenie">Obecne dane zostaną zastąpione.</span></p>
+      <button class="przycisk szeroki" id="import">⬆️ Wczytaj kopię</button>
+      <input type="file" id="plik" accept="application/json,.json" hidden>
+
+      <p class="podtytul">Dane są zapisane: ${bezpiecznyTekst(dane.nazwaMagazynu)}.</p>
+    </div>
+
+    <div class="karta">
+      <h2>Zainstaluj aplikację</h2>
+      <p><strong>iPhone / iPad:</strong> w Safari stuknij „Udostępnij” ⬆️, potem „Do ekranu początkowego”.</p>
+      <p><strong>Mac:</strong> w Safari wybierz menu „Plik” → „Dodaj do Docka”.</p>
+    </div>
+  `;
+
+  // Eksport kopii
+  kontener.querySelector('#eksport').addEventListener('click', async () => {
+    try {
+      const nazwa = await eksportujKopie();
+      pokazKomunikat(`Zapisano kopię: ${nazwa}`);
+    } catch (blad) {
+      console.error(blad);
+      pokazKomunikat('Nie udało się zapisać kopii.');
+    }
+  });
+
+  // Import kopii: przycisk otwiera wybór pliku
+  const poleWyboru = kontener.querySelector('#plik');
+  kontener.querySelector('#import').addEventListener('click', () => poleWyboru.click());
+
+  poleWyboru.addEventListener('change', async () => {
+    const plik = poleWyboru.files[0];
+    poleWyboru.value = ''; // pozwala wybrać ten sam plik ponownie
+    if (!plik) return;
+    if (!confirm('Wczytać kopię? Obecne dane zostaną zastąpione.')) return;
+    try {
+      const kopia = await importujKopie(plik);
+      const data = new Date(kopia.utworzono).toLocaleString('pl-PL');
+      pokazKomunikat(`Wczytano kopię z ${data}`);
+    } catch (blad) {
+      pokazKomunikat(blad.message || 'Nie udało się wczytać kopii.');
+    }
+  });
+}
