@@ -20,6 +20,9 @@
 //   czasFaktycznyMin: null, // ETAP 2: ile minut faktycznie pracowano (tryb „Jedna rzecz”)
 //   postepy: [],            // ETAP 2: historia odpowiedzi [{ kiedy: ISO, wynik: "zrobione"|"czesciowo"|"zaplanowane" }]
 //   dojazdMin: null,        // ETAP 3: ile minut dojazdu do klienta (alarm wyjścia), albo null
+//   zlecenie: false,        // ETAP 4: zlecenie dla klienta – po „Zrobione” trafia na listę „Do faktury”
+//   kwotaZlecenia: null,    // ETAP 4: kwota do faktury w zł (opcjonalnie)
+//   fakturaWystawiona: null,// ETAP 4: dzień wystawienia faktury "RRRR-MM-DD", albo null
 //   ukonczone: false,
 //   ukonczonoO: null,       // kiedy odhaczono (ISO), albo null
 //   utworzono: "2026-12-10T16:00:00.000Z"
@@ -55,6 +58,9 @@ export function utworzZadanie(pola = {}) {
     czasFaktycznyMin: null,
     terminWewnetrzny: null,
     dojazdMin: null,
+    zlecenie: false,
+    kwotaZlecenia: null,
+    fakturaWystawiona: null,
     ukonczone: false,
     ukonczonoO: null,
     utworzono: new Date().toISOString(),
@@ -198,6 +204,7 @@ export function nastepneWystapienie(zadanie, dzis = dzisTekst()) {
     postepy: [],
     czasFaktycznyMin: null,
     terminWewnetrzny,
+    fakturaWystawiona: null, // nowe wystąpienie zlecenia = nowa faktura
     utworzono: new Date().toISOString(),
     podzadania: zadanie.podzadania.map((p) => ({ ...p, zrobione: false }))
   });

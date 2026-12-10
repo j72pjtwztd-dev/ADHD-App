@@ -45,6 +45,12 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - „⏳ Mój termin” w szczegółach – wcześniejszy niż prawdziwy. Na liście odliczanie („za 2 godz. 15 min”), na „Dziś” karta z najbliższym terminem (do 2 dób). Przy zadaniu cyklicznym termin przesuwa się razem z datą.
 - „⚡ Moja energia teraz” na „Dziś” (pamiętana do końca dnia). Zadania wymagające więcej energii chowają się pod „Na lepszy moment”. Przy energii 1–2 zamiast pierwszego ruchu widać „🪶 Minimum”.
 
+**Etap 4 – 📌 Sprawy: obietnice, płatności, faktury**
+- Ekran „Sprawy” (#sprawy) – wejście z karty na ekranie „Dziś” albo z „Więcej”.
+- 📞 Obiecałem: komu obiecałeś oddzwonić / odpisać. Licznik „od 3 dni”, najdłużej czekające na górze. Z numerem – „Zadzwoń” i „SMS” (wysyłasz sam).
+- 💳 Płatności: kwota, termin, powtarzanie (tydzień, miesiąc, kwartał, rok). „Zapłacone” przesuwa termin, suma do końca miesiąca.
+- 🧾 Do faktury: zadanie oznaczone jako zlecenie (w szczegółach albo znak `$` w szybkim dodawaniu) po „Zrobione” trafia na listę. Można też dopisać zlecenie ręcznie.
+
 ## Jak zbudowany jest kod
 
 Zwykłe pliki HTML, CSS i JavaScript – **bez żadnego budowania i instalowania**.
@@ -70,6 +76,10 @@ js/views/skupienie.js   – ekran „Jedna rzecz” (timer, pasek czasu)
 js/skupienie/czas.js    – liczenie czasu, następny krok, porównanie z szacunkiem (bez wyglądu)
 js/zadania/energia-terminy.js – energia i odliczanie do sztucznych terminów (bez wyglądu)
 js/zadania/energia-teraz.js   – zapamiętana „energia teraz” (tylko na dziś)
+js/views/sprawy.js      – ekran „Sprawy” (Obiecałem, Płatności, Do faktury)
+js/sprawy/model-spraw.js   – obietnice, płatności, faktury – czyste funkcje (bez zapisu)
+js/sprawy/magazyn-spraw.js – zapis obietnic i płatności (z „Cofnij”)
+js/sprawy/karta-spraw.js   – karta „📌 Sprawy” na ekranie Dziś
 js/glos.js              – dyktowanie głosem (rozpoznawanie mowy w przeglądarce, bez AI)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)

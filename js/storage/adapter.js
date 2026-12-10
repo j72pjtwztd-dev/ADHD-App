@@ -16,7 +16,9 @@ import { magazynIndexedDB } from './indexeddb.js';
 export const KOLEKCJE = {
   zadania: 'zadania',
   listy: 'listy',
-  ustawienia: 'ustawienia'
+  ustawienia: 'ustawienia',
+  obietnice: 'obietnice',   // ETAP 4: lista „Obiecałem”
+  platnosci: 'platnosci'    // ETAP 4: płatności (także cykliczne)
 };
 
 // <-- TU zmienimy magazyn, gdy powstanie własny serwer.

@@ -8,7 +8,7 @@
 // WAŻNE: po każdej zmianie plików aplikacji zwiększ numer WERSJA,
 // wtedy telefon pobierze nową wersję.
 
-const WERSJA = 'v12';
+const WERSJA = 'v13';
 const NAZWA_PAMIECI = `asystent-adhd-${WERSJA}`;
 
 // Lista plików potrzebnych do działania offline (ścieżki względne – działa też na GitHub Pages).
@@ -47,6 +47,10 @@ const PLIKI = [
   './js/kalendarz/ics.js',
   './js/kalendarz/eksport-ics.js',
   './js/views/wiecej.js',
+  './js/views/sprawy.js',
+  './js/sprawy/model-spraw.js',
+  './js/sprawy/magazyn-spraw.js',
+  './js/sprawy/karta-spraw.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

@@ -11,6 +11,7 @@
 //   priorytet:   !1 = wysoki, !2 = średni, !3 = niski
 //   lista:       #Firma (tylko istniejąca lista; inaczej tekst zostaje w tytule)
 //   powtarzanie: codziennie, w dni robocze, co tydzień, co miesiąc
+//   zlecenie:    $ (etap 4) – po zrobieniu trafia na listę „Do faktury”
 //
 // Czysta funkcja (bez zapisu i wyglądu) – łatwa do testowania i rozbudowy.
 // Nowa reguła = nowy wpis w tablicy REGULY poniżej.
@@ -120,7 +121,10 @@ const REGULY = [
   },
 
   // --- priorytet: !1 wysoki, !2 średni, !3 niski ---
-  { wzor: new RegExp(P + '!([123])' + K, 'u'), ustaw: (w, m) => { w.priorytet = 4 - Number(m[1]); } }
+  { wzor: new RegExp(P + '!([123])' + K, 'u'), ustaw: (w, m) => { w.priorytet = 4 - Number(m[1]); } },
+
+  // --- ETAP 4: zlecenie do zafakturowania: sam znak $ ---
+  { wzor: new RegExp(P + '\\$' + K, 'u'), ustaw: (w) => { w.zlecenie = true; } }
 ];
 
 // Małe litery bez polskich znaków – do porównywania nazw list („#zakupy” pasuje do „Zakupy”).
@@ -148,7 +152,7 @@ export function rozpoznaj(tekstWejsciowy, { dzis, listy = [] }) {
   let tekst = ` ${tekstWejsciowy} `;
   const wynik = {
     tytul: '', data: null, godzina: null, priorytet: 0,
-    listaId: null, powtarzanie: null, rozpoznane: []
+    listaId: null, powtarzanie: null, zlecenie: false, rozpoznane: []
   };
 
   // Lista (#Firma)
