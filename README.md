@@ -55,6 +55,7 @@ Pełna specyfikacja: plik „04 Specyfikacja aplikacji ADHD” w projekcie.
 - 💭 Pływający przycisk na każdym ekranie: wpisz / podyktuj / wklej myśl → „Do Skrzynki”. Bez pytań, z „Cofnij”. Długi tekst: tytuł z pierwszej linijki, całość w notatkach.
 - „Udostępnij” z innej aplikacji → Skrzynka (Android, Chrome). iPhone/iPad/Mac nie pokazują PWA w „Udostępnij” – zamiast tego skopiuj tekst i użyj „📋 Wklej” w 💭.
 - ✉️ Napisz wiadomość (Więcej): e-mail / SMS / WhatsApp, odbiorca (podpowiedzi ostatnich), treść z dyktowaniem. „Otwórz w …” otwiera Mail / Wiadomości / WhatsApp z gotową treścią – wysyłasz sam. Szkic zostaje po powrocie.
+- 👤 Moje kontakty: mała lista w aplikacji (imię, telefon, e-mail) – wybór w „Napisz wiadomość” i w „Obiecałem”, zarządzanie w „Więcej”. „📱 Z kontaktów telefonu” pojawia się tylko tam, gdzie przeglądarka na to pozwala. Pełne kontakty iPhone'a – dopiero w wersji natywnej.
 - ✨ AI (redagowanie wiadomości, streszczenie długich notatek: 3 punkty + czego ode mnie chcą + termin) – przyciski wyłączone, dopóki w „Więcej → ✨ Serwer AI” nie wpiszesz adresu serwera i tokenu.
 
 ## Jak zbudowany jest kod
@@ -95,6 +96,7 @@ js/ai/adapter.js        – JEDYNE wejście do AI (jak storage/adapter.js); bez 
 js/ai/serwer.js         – zapytania do serwera AI (Cloudflare Worker) + opis interfejsu
 js/ai/konfiguracja.js   – adres i token serwera (localStorage, poza kopią zapasową)
 js/ai/odpowiedzi.js     – sprawdzanie odpowiedzi i teksty błędów
+js/kontakty/            – „Moje kontakty” (model-kontaktow.js czysty, magazyn-kontaktow.js zapis, okno-kontaktow.js wybór)
 js/storage/adapter.js   – JEDYNE wejście do danych (tu podmienimy zapis na serwer)
 js/storage/indexeddb.js – zapis na urządzeniu (baza przeglądarki)
 js/storage/backup.js    – kopia zapasowa JSON

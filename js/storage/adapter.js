@@ -18,7 +18,8 @@ export const KOLEKCJE = {
   listy: 'listy',
   ustawienia: 'ustawienia',
   obietnice: 'obietnice',   // ETAP 4: lista „Obiecałem”
-  platnosci: 'platnosci'    // ETAP 4: płatności (także cykliczne)
+  platnosci: 'platnosci',   // ETAP 4: płatności (także cykliczne)
+  kontakty: 'kontakty'      // ETAP 5: „Moje kontakty” (imię, telefon, e-mail)
 };
 
 // <-- TU zmienimy magazyn, gdy powstanie własny serwer.

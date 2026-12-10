@@ -546,3 +546,25 @@ body.tryb-skupienia main { padding-bottom: calc(24px + env(safe-area-inset-botto
 .serwer-ai summary h2 { margin: 0; }
 .serwer-ai summary h2::after { content: ' ›'; color: var(--tekst-slaby); }
 .serwer-ai[open] summary h2::after { content: ' ⌄'; }
+
+/* Moje kontakty (etap 5) */
+.rzad-odbiorcy { display: flex; gap: 8px; align-items: flex-end; }
+.rzad-odbiorcy .pole { margin-bottom: 0; }
+.rzad-odbiorcy .przycisk { flex: 0 0 auto; font-size: 1.3rem; }
+#nazwa-odbiorcy { margin: 4px 0 0; color: var(--akcent); font-weight: 600; }
+#nazwa-odbiorcy:empty { display: none; }
+.okno-kontaktow { width: min(560px, calc(100% - 24px)); max-height: 90dvh; }
+.pole-szukania {
+  width: 100%; font: inherit; padding: 10px 12px; min-height: var(--min-dotyk);
+  border: 1px solid var(--ramka); border-radius: 10px; background: var(--tlo); color: var(--tekst);
+}
+.lista-kontaktow { list-style: none; margin: 8px 0; padding: 0; max-height: 40dvh; overflow-y: auto; }
+.kontakt { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--ramka); }
+.kontakt .wybierz {
+  flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  min-height: var(--min-dotyk); padding: 8px 4px; border: none; background: none;
+  font: inherit; color: var(--tekst); text-align: left; cursor: pointer; min-width: 0;
+}
+.kontakt .wybierz .podtytul { font-size: 0.85rem; overflow-wrap: anywhere; }
+.nowy-kontakt summary { list-style: none; }
+.nowy-kontakt summary::-webkit-details-marker { display: none; }
