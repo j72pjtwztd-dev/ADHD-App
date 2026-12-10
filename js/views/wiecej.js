@@ -31,7 +31,7 @@ export function pokaz(kontener) {
       <h2>Kalendarz Apple</h2>
       <p>Wyślij zadania z datą do Kalendarza – z przypomnieniami (także „wyjdź teraz”, gdy wpiszesz dojazd).</p>
       <button class="przycisk szeroki" id="eksport-ics">📤 Wszystko do Kalendarza Apple</button>
-      <p class="podtytul">iPhone/iPad: w oknie „Udostępnij” wybierz „Zapisz w Plikach”, potem stuknij plik → „Dodaj wszystko”. Po zmianach wyślij ponownie.</p>
+      <p class="podtytul">Bez serwera aplikacja przygotowuje plik, a Kalendarz pyta, czy go dodać. Po zmianach wyślij ponownie.</p>
     </div>
 
     <div class="karta">

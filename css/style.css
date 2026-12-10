@@ -468,3 +468,5 @@ body.przeciaganie, body.przeciaganie * { cursor: grabbing !important; }
   border-radius: 6px 6px 0 0;
 }
 #wyjscie[hidden] { display: none; }
+/* Okienko eksportu .ics – po pobraniu wyróżniamy kroki */
+.wyroznione-kroki { color: var(--akcent); font-weight: 600; }
